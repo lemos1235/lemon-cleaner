@@ -15,21 +15,20 @@
 #import <QMCoreFunction/NSBezierPath+Extension.h>
 #import <QMCoreFunction/NSImage+Extension.h>
 #import <QMUICommon/LMViewHelper.h>
+#import <QMUICommon/LMToolPageView.h>
+#import <QMUICommon/LMFolderDropOverlayView.h>
 #import <QMUICommon/FullDiskAccessPermissionViewController.h>
 #import <QMCoreFunction/QMFullDiskAccessManager.h>
 //#import "NSBe"
 //#import <QMUICommon/PathSelectViewController.h>
 
 @interface LMDuplicateSelectFoldersViewController () <LMFolderSelectorDelegate, NSDraggingDestination> {
-    NSTextField *_titleLabel;
-    NSTextField *_descLabel;
     NSButton *_startScanBtn;
-    CAShapeLayer *dragShadowViewlayer;
     
     PathSelectViewController *pathSelectViewController;
 }
 
-@property(weak) NSView* dragShadowView;
+@property (nonatomic, strong) LMFolderDropOverlayView *dragShadowView;
 @property  FullDiskAccessPermissionViewController *requestFullDiskAccessViewController;
 @end
 
@@ -53,117 +52,27 @@
 }
 
 - (void)initView {
-    [self initBgImageView];
     pathSelectViewController = [[PathSelectViewController alloc]init];
     pathSelectViewController.sourceType = 2;    //重复文件
     pathSelectViewController.delegate = self;
     [self addChildViewController:pathSelectViewController];
-    [self.view addSubview:pathSelectViewController.view];
-   
-    _titleLabel = [LMViewHelper createNormalLabel:32 fontColor:[LMAppThemeHelper getTitleColor]];
-    [self.view addSubview:_titleLabel];
-    _titleLabel.stringValue = NSLocalizedStringFromTableInBundle(@"LMDuplicateSelectFoldersViewController_initView__titleLabel_2", nil, [NSBundle bundleForClass:[self class]], @"");
 
-    _descLabel = [LMViewHelper createNormalLabel:16 fontColor:[NSColor colorWithHex:0x94979b]];
-    [self.view addSubview:_descLabel];
-    _descLabel.font = [NSFontHelper getLightSystemFont:16];
-    _descLabel.stringValue = NSLocalizedStringFromTableInBundle(@"LMDuplicateSelectFoldersViewController_initView__descLabel_3", nil, [NSBundle bundleForClass:[self class]], @"");
-
-    _startScanBtn = [LMViewHelper createNormalGreenButton:20 title:NSLocalizedStringFromTableInBundle(@"LMDuplicateSelectFoldersViewController_initView_1553072147_4", nil, [NSBundle bundleForClass:[self class]], @"")];
-    [self.view addSubview:_startScanBtn];
+    LMToolPageView *page = [[LMToolPageView alloc] initWithIcon:LMToolIconDuplicate
+                                                          title:NSLocalizedStringFromTableInBundle(@"LMDuplicateSelectFoldersViewController_initView__titleLabel_2", nil, [NSBundle bundleForClass:[self class]], @"")
+                                                           desc:NSLocalizedStringFromTableInBundle(@"LMDuplicateSelectFoldersViewController_initView__descLabel_3", nil, [NSBundle bundleForClass:[self class]], @"")];
+    [page addCardWithView:pathSelectViewController.view size:NSMakeSize(400, 80)];
+    _startScanBtn = [page addPrimaryButtonWithTitle:NSLocalizedStringFromTableInBundle(@"LMDuplicateSelectFoldersViewController_initView_1553072147_4", nil, [NSBundle bundleForClass:[self class]], @"") target:self action:@selector(startScan)];
     [_startScanBtn setEnabled:NO];
-    _startScanBtn.target = self;
-    _startScanBtn.action = @selector(startScan);
+    [page showInView:self.view];
 
-
-    [_titleLabel mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.top.mas_equalTo(87);
-        make.left.equalTo(self.view.mas_left).offset(70);
-    }];
-
-    [_descLabel mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.top.equalTo(self->_titleLabel.mas_bottom).offset(8);
-        make.left.equalTo(self->_titleLabel);
-    }];
-    
-    [pathSelectViewController.view mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.width.equalTo(@400);
-        make.height.equalTo(@80);
-        make.left.equalTo(self->_titleLabel.mas_left);
-        make.top.equalTo(self->_descLabel.mas_bottom).offset(30);
-    }];
-
-    [_startScanBtn mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.width.equalTo(@148);
-        make.height.equalTo(@48);
-        make.top.equalTo(self->pathSelectViewController.view.mas_bottom).offset(34);
-        make.left.equalTo(self->_titleLabel);
-    }];
-    
     [self initShadowView];
-   
-}
-
--(void)initBgImageView{
-    NSImageView *imageView = [[NSImageView alloc]init];
-    NSImage *image = [NSImage imageNamed:@"duplicate_file_main_bg" withClass:self.class];
-    [imageView setImage:image];
-    [self.view addSubview:imageView];
-    [imageView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.bottom.equalTo(self.view);
-        make.right.equalTo(self.view);
-    }];
 }
 
 -(void)initShadowView{
-    NSView *dragShadowView = [[NSView alloc]init];
-    dragShadowView.wantsLayer = YES;
-    self.dragShadowView = dragShadowView;
-    
     [self.view registerForDraggedTypes:[NSArray arrayWithObjects:NSFilenamesPboardType,nil]];
     [self.view ap_forwardDraggingDestinationTo:self];
-    [self.view addSubview:dragShadowView];
-    [self.dragShadowView setHidden:YES];
-    [self.dragShadowView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.top.equalTo(self.view).offset(28);
-        make.left.equalTo(self.view).offset(28);
-        make.right.equalTo(self.view).offset(-28);
-        make.bottom.equalTo(self.view).offset(-28);
-    }];
-    
-    NSImageView *imageView = [[NSImageView alloc]init];
-    [imageView setImage:[NSImage imageNamed:@"add_folder_drag_view_btn_bg" withClass:self.class]];
-    
-    [self.dragShadowView addSubview:imageView];
-    [imageView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.bottom.equalTo(self.dragShadowView.mas_bottom).offset(-30);
-        make.centerX.equalTo(self.dragShadowView);
-    }];
-    
-    NSTextField *textField = [LMViewHelper createNormalLabel:12 fontColor:[NSColor whiteColor] fonttype:LMFontTypeLight];
-    textField.stringValue = NSLocalizedStringFromTableInBundle(@"add_folder_drag_folder_tips", nil, [NSBundle mainBundle], @"");
-    [self.dragShadowView addSubview:textField];
-    [textField mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.centerY.equalTo(imageView);
-        make.centerX.equalTo(self.dragShadowView);
-    }];
-
-}
-
-- (void)viewDidLayout{
-    //设置拖拽view的边框和背景
-    if(!dragShadowViewlayer){
-        dragShadowViewlayer = [CAShapeLayer layer];
-    }
-    dragShadowViewlayer.strokeColor = [NSColor colorWithHex:0x027BFF].CGColor;
-    dragShadowViewlayer.path = [[NSBezierPath bezierPathWithRect:self.dragShadowView.bounds] copyQuartzPath];
-    dragShadowViewlayer.frame = self.dragShadowView.bounds;
-    dragShadowViewlayer.lineWidth = 1;
-    dragShadowViewlayer.cornerRadius = 10;
-    dragShadowViewlayer.lineCap = @"kCALineCapRound";
-    dragShadowViewlayer.lineDashPattern = @[@10,@10];
-    dragShadowViewlayer.fillColor = [LMAppThemeHelper getDragShadowViewBgColor].CGColor;
-    [self.dragShadowView.layer addSublayer:dragShadowViewlayer];
+    self.dragShadowView = [[LMFolderDropOverlayView alloc] initWithText:NSLocalizedString(@"add_folder_drag_folder_tips", nil)];
+    [self.dragShadowView showInView:self.view];
 }
 
 - (NSDragOperation)draggingEntered:(id<NSDraggingInfo>)sender{

@@ -32,7 +32,7 @@
 #import <QMUICommon/NSFontHelper.h>
 #import "LMCleanerScroller.h"
 #import "AnimationHelper.h"
-#import <QMUICommon/GetFullAccessWndController.h>
+#import <QMUICommon/LMPermissionGuideWndController.h>
 #import <Masonry/Masonry.h>
 #import <QMCoreFunction/LanguageHelper.h>
 #import <QMUICommon/LMAppThemeHelper.h>
@@ -56,7 +56,6 @@
     QMCategorySubItem *m_curSubCategoryItem;
     
     NSInteger _isAnimating;                     //动画计数，用于屏蔽动画中点击事件或跳转逻辑（切换动画同一时间只有一套，可以用一个计数简单处理）
-    GetFullAccessWndController *getFullAccessController;
 }
 @property (nonatomic, strong) NSMutableArray *dataSource;//没有扫描出垃圾的数据源
 @property (nonatomic, strong) NSMutableArray *categoryItemArr;//三个大项 item  用于展开子项
@@ -391,14 +390,13 @@
             continue;
             
             NSString *toolId = toolItemDic[@"toolId"];
-            NSString *toolPicName = toolItemDic[@"toolPicName"];
             NSString *className = toolItemDic[@"className"];
             NSString *toolName = toolItemDic[@"toolName"];
             NSString *toolDesc = toolItemDic[@"toolDesc"];
             toolDesc = [toolDesc stringByReplacingOccurrencesOfString:@"\n" withString:@" "];
             NSInteger reportId = [toolItemDic[@"reportId"] integerValue];
             
-            ToolModel *toolModel = [[ToolModel alloc] initWithToolId:toolId toolPicName:toolPicName className:className toolName:toolName toolDesc:toolDesc reportId:reportId];
+            ToolModel *toolModel = [[ToolModel alloc] initWithToolId:toolId className:className toolName:toolName toolDesc:toolDesc reportId:reportId];
             [self.dataSource addObject:toolModel];
         }
     }
@@ -493,11 +491,7 @@
 
 //弹出完全磁盘访问权限页面
 -(void)showFullDiskPrivacySettingPage{
-    if (getFullAccessController == nil) {
-        getFullAccessController = [GetFullAccessWndController shareInstance];
-        [getFullAccessController setParaentCenterPos:[self getCenterPoint] suceessSeting:nil];
-    }
-    [getFullAccessController.window makeKeyAndOrderFront:nil];
+    [LMPermissionGuideWndController showFullDiskAccessGuideCenteredOnWindow:self.view.window];
 }
 
 -(void)scanDidEnd:(NSNotification *)noti{

@@ -74,7 +74,7 @@
 -(CALayer *)getGradientFillLayer:(NSRect)layerRect{
     CAGradientLayer * fillLayer = [CAGradientLayer layer];
     fillLayer.frame = layerRect;
-    [fillLayer setColors:@[(id)[NSColor colorWithHex:0x64dfa7].CGColor, (id)[NSColor colorWithHex:0x00d899].CGColor]];
+    [fillLayer setColors:@[(id)[NSColor colorWithHex:0x34CB98].CGColor, (id)[NSColor colorWithHex:0x10B27C].CGColor]];
     //    [fillLayer setLocations:@[@0.01, @1]];
     [fillLayer setStartPoint:CGPointMake(0, 0)];
     [fillLayer setEndPoint:CGPointMake(1, 1)];

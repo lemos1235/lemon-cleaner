@@ -7,6 +7,7 @@
 //
 
 #import "LMPhotoCleanViewController.h"
+#import <QMUICommon/LMToolPageView.h>
 #import <QMUICommon/QMProgressView.h>
 #import "LMSimilarPhotoGroup.h"
 #import "LMPhotoCleanerWndController.h"
@@ -32,9 +33,8 @@
     Boolean albumCreateHasFinished;//标识相册是否已经创建完成
 }
 
-@property (weak) IBOutlet NSTextField *cleanningTitleTextFileld;
-@property (weak) IBOutlet QMProgressView *progressView;
-@property (weak) IBOutlet NSTextField *currentPath;
+@property (nonatomic, strong) QMProgressView *progressView;
+@property (nonatomic, strong) NSTextField *currentPath;
 @property (nonatomic,strong) NSMutableArray *photoArray; //保存系统相册中的照片
 @property (nonatomic,copy) NSMutableArray <LMSimilarPhotoGroup *>*resultArray;
 
@@ -46,26 +46,21 @@
 @implementation LMPhotoCleanViewController
 
 
-- (instancetype)init
-{
-    self = [super initWithNibName:NSStringFromClass(self.class) bundle:[NSBundle bundleForClass:self.class]];
-    if (self) {
-        //myBundle = [NSBundle bundleForClass:[self class]];
-    }
-    return self;
+- (void)loadView {
+    self.view = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 780, 482)];
 }
 
 - (void)viewDidLoad {
     [super viewDidLoad];
-    // Do view setup here.
-    [self.cleanningTitleTextFileld setStringValue:NSLocalizedStringFromTableInBundle(@"LMPhotoCleanViewController_viewDidLoad_cleanningTitleTextFileld_1", nil, [NSBundle bundleForClass:[self class]], @"")];
-    [self setTitleColorForTextField:self.cleanningTitleTextFileld];
+    LMToolPageView *page = [[LMToolPageView alloc] initWithIcon:LMToolIconPhoto
+                                                          title:NSLocalizedStringFromTableInBundle(@"LMPhotoCleanViewController_viewDidLoad_cleanningTitleTextFileld_1", nil, [NSBundle bundleForClass:[self class]], @"")
+                                                           desc:nil];
+    self.currentPath = page.descLabel;
+    self.progressView = [page addProgressView];
+    [page showInView:self.view];
     [[NSNotificationCenter defaultCenter]addObserver:self selector:@selector(onItemDeleted:) name:LM_NOTIFICATION_ITEM_DELECTED object:nil];
     [[NSNotificationCenter defaultCenter]addObserver:self selector:@selector(onCreateAlbumFinished:) name:LM_NOTIFCATION_CREAT_ALBUM_FINISHED object:nil];
     
-    [self.currentPath setLineBreakMode:NSLineBreakByTruncatingMiddle];
-
-    self.progressView.value = 0;
     totalCountToDel = 0;
     delCount = 0;
     selfFloderTotalCount = 0;

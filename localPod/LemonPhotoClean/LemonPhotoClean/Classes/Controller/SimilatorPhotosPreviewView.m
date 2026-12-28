@@ -12,8 +12,8 @@
 #import <QMUICommon/LMViewHelper.h>
 #import <QMCoreFunction/NSImage+Extension.h>
 #import <QMUICommon/NSFontHelper.h>
-#import <QMUICommon/LMBackButton.h>
 #import <QMUICommon/LMRectangleButton.h>
+#import <QMUICommon/LMBorderButton.h>
 #import <QMUICommon/LMPathBarView.h>
 #import <Masonry/Masonry.h>
 #import <QMUICommon/MMScroller.h>
@@ -33,7 +33,7 @@
 @property (nonatomic) LMPathBarView *pathBarView;
 @property (nonatomic) NSButton *magnifyingGlassButton;
 @property (nonatomic) NSButton *confirmButton;
-@property (nonatomic) LMGradientTitleButton *cancelButton;
+@property (nonatomic) LMBorderButton *cancelButton;
 @property (nonatomic) NSProgressIndicator* indicator;
 
 @property (nonatomic) NSInteger selectIndex;
@@ -249,15 +249,13 @@
 }
 
 - (void)addCancelButton{
-    self.cancelButton = [[LMGradientTitleButton alloc] init];
+    self.cancelButton = [[LMBorderButton alloc] init];
     self.cancelButton.frame = NSMakeRect(450, 10, 60, 24);
     
     [self.contentView addSubview:self.cancelButton];
     self.cancelButton.title = NSLocalizedStringFromTableInBundle(@"SimilatorPhotosPreviewView_addCancelButton_cancelButton_1", nil, [NSBundle bundleForClass:[self class]], @"");
     self.cancelButton.target = self;
     self.cancelButton.action = @selector(cancelButtonClicked);
-    self.cancelButton.isGradient = NO;
-    self.cancelButton.radius = 3;
     self.cancelButton.font = [NSFont systemFontOfSize:12];
 }
 

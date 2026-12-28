@@ -11,8 +11,6 @@
 
 @interface LMDuplicateFileNotFoundViewController : QMBaseViewController
 
-@property(nonatomic) NSTextField *descLabel;
-@property(nonatomic) NSImageView *imageView;
 @property(nonatomic) BOOL isScanCancel;
 
 @end

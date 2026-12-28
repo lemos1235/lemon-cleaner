@@ -12,7 +12,6 @@
 #import <QMCoreFunction/NSColor+Extension.h>
 #import <QMUICommon/NSFontHelper.h>
 #import <QMCoreFunction/QMFullDiskAccessManager.h>
-#import <QMUICommon/GetFullDiskPopViewController.h>
 #import "CleanerCantant.h"
 #import <QMUICommon/LMViewHelper.h>
 #import "LMCleanerDataCenter.h"

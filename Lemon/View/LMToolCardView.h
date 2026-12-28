@@ -11,7 +11,6 @@
 
 @property (nonatomic, readonly) ToolModel *toolModel;
 
-/// symbolName 为 SF Symbols 名称
-- (instancetype)initWithToolModel:(ToolModel *)toolModel symbolName:(NSString *)symbolName color:(NSColor *)color;
+- (instancetype)initWithToolModel:(ToolModel *)toolModel;
 
 @end

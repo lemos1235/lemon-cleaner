@@ -20,6 +20,5 @@
 
 - (void)openFullDiskAccessSettingGuidePage;
 
-- (void)hostWindowWillClose; // 宿主的 windowController对应的 window 关闭时.
 
 @end

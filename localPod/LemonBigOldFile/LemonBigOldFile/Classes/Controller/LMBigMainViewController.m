@@ -10,13 +10,9 @@
 #import "QMLargeOldScanner.h"
 #import "QMLargeOldManager.h"
 #import "McBigFileWndController.h"
-#import "QMProgressView.h"
-#import <QMUICommon/LMRectangleButton.h>
-#import <QMUICommon/NSFontHelper.h>
+#import <QMUICommon/LMToolPageView.h>
 #import <QMCoreFunction/NSString+Extension.h>
 #import <QMCoreFunction/McCoreFunction.h>
-#import <Masonry/Masonry.h>
-#import <QMCoreFunction/NSImage+Extension.h>
 #import <QMUICommon/FullDiskAccessPermissionViewController.h>
 #import <QMCoreFunction/QMShellExcuteHelper.h>
 
@@ -39,90 +35,42 @@
     QMLargeOldScanner * _largeOldScanner;
 }
 
-@property (weak) IBOutlet NSView *startView;
-@property (weak) IBOutlet NSView *noResultView;
-@property (weak) IBOutlet NSView *scanView;
-@property (weak) IBOutlet NSTextField *scanTitleLabel;
-@property (weak) IBOutlet QMProgressView *scanProgressView;
-@property (weak) IBOutlet NSTextField *scanPathLabel;
-@property (weak) IBOutlet NSTextField *mainVIewTitleLabel;
-
-@property (weak) IBOutlet NSImageView *picView;
-@property (weak) IBOutlet NSTextField *mainViewDescLabel;
-@property (weak) IBOutlet LMRectangleButton *mainViewBtn;
-@property (weak) IBOutlet NSTextField *noResultTitleLabel;
-@property (weak) IBOutlet NSTextField *noResultDescLabel;
-@property (weak) IBOutlet LMRectangleButton *scanDoneBtn;
-@property (weak) NSImageView *mainBgImageView;
-@property (weak) IBOutlet NSButton *cancelBtn;
+@property (nonatomic, strong) LMToolPageView *startView;
+@property (nonatomic, strong) LMToolPageView *noResultView;
+@property (nonatomic, strong) LMToolPageView *scanView;
+@property (nonatomic, strong) QMProgressView *scanProgressView;
 
 @end
 
 @implementation LMBigMainViewController
 
-- (instancetype)init
-{
-    self = [super initWithNibName:NSStringFromClass(self.class) bundle:[NSBundle bundleForClass:self.class]];
-    if (self) {
-        
-    }
-    return self;
-}
-
--(void)initViewText{ 
-    [self.mainVIewTitleLabel setStringValue:NSLocalizedStringFromTableInBundle(@"LMBigMainViewController_initViewText_mainVIewTitleLabel_1", nil, [NSBundle bundleForClass:[self class]], @"")];
-    [self setTitleColorForTextField:self.mainVIewTitleLabel];
-    [self.mainViewDescLabel setStringValue:NSLocalizedStringFromTableInBundle(@"LMBigMainViewController_initViewText_mainViewDescLabel_1", nil, [NSBundle bundleForClass:[self class]], @"")];
-    [self.mainViewBtn setTitle:NSLocalizedStringFromTableInBundle(@"LMBigMainViewController_initViewText_mainViewBtn_2", nil, [NSBundle bundleForClass:[self class]], @"")];
-    [self.scanTitleLabel setStringValue:NSLocalizedStringFromTableInBundle(@"LMBigMainViewController_initViewText_scanTitleLabel_3", nil, [NSBundle bundleForClass:[self class]], @"")];
-    [self setTitleColorForTextField:self.scanTitleLabel];
-    [self.cancelBtn setTitle:NSLocalizedStringFromTableInBundle(@"LMBigMainViewController_initViewText_cancelBtn_4", nil, [NSBundle bundleForClass:[self class]], @"")];
-    [self.noResultDescLabel setStringValue:NSLocalizedStringFromTableInBundle(@"LMBigMainViewController_initViewText_noResultDescLabel_5", nil, [NSBundle bundleForClass:[self class]], @"")];
-    [self.scanDoneBtn setTitle:NSLocalizedStringFromTableInBundle(@"LMBigMainViewController_initViewText_scanDoneBtn_6", nil, [NSBundle bundleForClass:[self class]], @"")];
-}
-
--(void)setupViews{
-    [self.scanTitleLabel mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.centerX.equalTo(self.scanView);
-        make.top.equalTo(self.picView.mas_bottom).offset(35);
-    }];
-    
-    [self.cancelBtn mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.centerY.equalTo(self.scanTitleLabel.mas_centerY);
-        make.left.equalTo(self.scanTitleLabel.mas_right).offset(20);
-        make.width.equalTo(@60);
-        make.height.equalTo(@24);
-    }];
-    
-    NSImageView *imageView = [[NSImageView alloc]init];
-    self.mainBgImageView = imageView;
-    NSImage *image = [NSImage imageNamed:@"big_file_main_bg" withClass:self.class];
-    [imageView setImage:image];
-    [self.view addSubview:imageView];
-//    imageView.imageScaling = NSImageScaleProportionallyDown;
-    [imageView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.bottom.equalTo(self.view);
-        make.right.equalTo(self.view);
-    }];
+- (void)loadView {
+    self.view = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 780, 482)];
 }
 
 - (void)viewDidLoad {
     [super viewDidLoad];
-    [self setupViews];
-    [self initViewText];
-    [self initView];
-}
 
-- (void)initView {
-    [self.view addSubview:self.scanView];
-    [self.view addSubview:self.noResultView];
+    self.startView = [[LMToolPageView alloc] initWithIcon:LMToolIconBigFile
+                                                    title:NSLocalizedStringFromTableInBundle(@"LMBigMainViewController_initViewText_mainVIewTitleLabel_1", nil, [NSBundle bundleForClass:[self class]], @"")
+                                                     desc:NSLocalizedStringFromTableInBundle(@"LMBigMainViewController_initViewText_mainViewDescLabel_1", nil, [NSBundle bundleForClass:[self class]], @"")];
+    [self.startView addPrimaryButtonWithTitle:NSLocalizedStringFromTableInBundle(@"LMBigMainViewController_initViewText_mainViewBtn_2", nil, [NSBundle bundleForClass:[self class]], @"") target:self action:@selector(startScanAction:)];
+
+    self.scanView = [[LMToolPageView alloc] initWithIcon:LMToolIconBigFile
+                                                   title:NSLocalizedStringFromTableInBundle(@"LMBigMainViewController_initViewText_scanTitleLabel_3", nil, [NSBundle bundleForClass:[self class]], @"")
+                                                    desc:nil];
+    self.scanProgressView = [self.scanView addProgressView];
+    [self.scanView addSecondaryButtonWithTitle:NSLocalizedStringFromTableInBundle(@"LMBigMainViewController_initViewText_cancelBtn_4", nil, [NSBundle bundleForClass:[self class]], @"") target:self action:@selector(cancelScanAction:)];
+
+    self.noResultView = [[LMToolPageView alloc] initWithIcon:LMToolIconBigFile
+                                                       title:nil
+                                                        desc:NSLocalizedStringFromTableInBundle(@"LMBigMainViewController_initViewText_noResultDescLabel_5", nil, [NSBundle bundleForClass:[self class]], @"")];
+    [self.noResultView addPrimaryButtonWithTitle:NSLocalizedStringFromTableInBundle(@"LMBigMainViewController_initViewText_scanDoneBtn_6", nil, [NSBundle bundleForClass:[self class]], @"") target:self action:@selector(doneAction:)];
+
+    for (LMToolPageView *page in @[self.startView, self.scanView, self.noResultView]) {
+        [page showInView:self.view];
+    }
     [self showStartView];
-    
-    //fix 10.10 system font light unavailable
-    [self.mainViewDescLabel setFont:[NSFontHelper getLightSystemFont:16]];
-    [self.noResultDescLabel setFont:[NSFontHelper getLightSystemFont:14]];
-    [self.scanPathLabel setFont:[NSFontHelper getLightSystemFont:12]];
-    [self.cancelBtn setFont:[NSFontHelper getLightSystemFont:12]];
 }
 
 - (void)showStartView {
@@ -132,27 +80,23 @@
     [self.startView setHidden:NO];
     [self.scanView setHidden:YES];
     [self.noResultView setHidden:YES];
-    [self.mainBgImageView setHidden:NO];
 }
 
 - (void)showScanningView {
     [self.startView setHidden:YES];
     [self.scanView setHidden:NO];
     [self.noResultView setHidden:YES];
-    [self.mainBgImageView setHidden:YES];
 }
 
 - (void)showNoResultView {
     [self.startView setHidden:YES];
     [self.scanView setHidden:YES];
     [self.noResultView setHidden:NO];
-    [self.mainBgImageView setHidden:YES];
     if(_isStopScan) {
-        _noResultTitleLabel.stringValue = NSLocalizedStringFromTableInBundle(@"LMBigMainViewController_showNoResultView__noResultTitleLabel_1", nil, [NSBundle bundleForClass:[self class]], @"");
+        self.noResultView.titleLabel.stringValue = NSLocalizedStringFromTableInBundle(@"LMBigMainViewController_showNoResultView__noResultTitleLabel_1", nil, [NSBundle bundleForClass:[self class]], @"");
     } else {
-        _noResultTitleLabel.stringValue = NSLocalizedStringFromTableInBundle(@"LMBigMainViewController_showNoResultView__noResultTitleLabel_2", nil, [NSBundle bundleForClass:[self class]], @"");
+        self.noResultView.titleLabel.stringValue = NSLocalizedStringFromTableInBundle(@"LMBigMainViewController_showNoResultView__noResultTitleLabel_2", nil, [NSBundle bundleForClass:[self class]], @"");
     }
-    [self setTitleColorForTextField:_noResultTitleLabel];
 }
 
 - (void)_updateProgressValue
@@ -181,13 +125,13 @@
 {
     if (!_scanPath)
         return;
-    [self.scanPathLabel setStringValue:_scanPath];
+    [self.scanView.descLabel setStringValue:_scanPath];
 }
 
 #pragma mark-
 #pragma mark user action
 
-- (IBAction)startScanAction:(id)sender {
+- (void)startScanAction:(id)sender {
     
     
     [self showScanningView];
@@ -214,7 +158,7 @@
                                                     repeats:YES];
 }
 
-- (IBAction)cancelScanAction:(id)sender {
+- (void)cancelScanAction:(id)sender {
     _isStopScan = YES;
     CFAbsoluteTime curTime = CFAbsoluteTimeGetCurrent();
     int costTimeSeconds = curTime - _startScanTime;
@@ -228,7 +172,7 @@
     }
 }
 
-- (IBAction)doneAction:(id)sender {
+- (void)doneAction:(id)sender {
     [self showStartView];
 }
 

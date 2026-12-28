@@ -52,7 +52,7 @@
 //    _onToggleColor = RGBHEX(0x63b574);
 //    _offBorderColor = RGBHEX(0xbdc5cb);
 //    _offToggleColor = RGBHEX(0xadb2b9);
-    _onBorderColor = RGBHEX(0x00D899);
+    _onBorderColor = RGBHEX(0x10B27C);
     _onToggleColor = RGBHEX(0xFFFFFF);
     _offBorderColor = RGBHEX(0xE5E5EA);
     _offToggleColor = RGBHEX(0xFFFFFF);

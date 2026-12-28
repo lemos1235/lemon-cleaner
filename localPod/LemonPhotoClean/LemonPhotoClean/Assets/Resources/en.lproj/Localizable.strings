@@ -46,9 +46,9 @@
 "SimilatorPhotosPreviewView_addConfirmButton_1553065843_1" = "Back";
 "SimilatorPhotosPreviewView_addCancelButton_cancelButton_1" = "Cancel";
 "SimilatorPhotosPreviewView_descriptionView_description _1" = " %lu photos, %d selected";
-"LMPhotoCleanFinishedViewController_viewDidLoad_descriptionTextField_1" = "The photos have been moved to trash";
+"LMPhotoCleanFinishedViewController_viewDidLoad_title" = "Cleanup Complete";
 "LMPhotoCleanFinishedViewController_viewDidLoad_1553065843_2" = "Back";
-"LMPhotoCleanFinishedViewController_viewDidLoad_description _3" = " Cleanup complete. %ld photos deleted.";
+"LMPhotoCleanFinishedViewController_viewDidLoad_description _3" = "%ld photos moved to the Trash";
 "ImageGroupCompare_setSectionHeader_1553065843_1" = "yyyy-MM-dd";
 "LMScanViewController_initViewText_cancelBtn_1" = "Cancel";
 "LMFloderAddViewController_alertDialog_content_needPermission" = "Please grant Lemon Cleaner permission to scan the photos in Photo Library.";
@@ -67,3 +67,13 @@
 "该图片为只读模式，不支持清理" = "The image is in read-only mode and does not support cleaning.";
 "图片为只读模式，不支持清理" = "The images is in read-only mode and does not support cleaning.";
 
+"LMFloderAddViewController_accessPhoto_permissionGuide_title" = "Allow Access to Photos";
+"LMFloderAddViewController_accessPhoto_permissionGuide_descText" = "Needed to scan your photo library. Your photos are never uploaded.";
+"LMFloderAddViewController_accessPhoto_permissionGuide_step1" = "Click Go to Settings to open Privacy & Security › Photos";
+"LMFloderAddViewController_accessPhoto_permissionGuide_step2" = "Turn on the switch next to Tencent Lemon";
+"LMFloderAddViewController_accessPhoto_permissionGuide_step3" = "Come back here and start the scan again";
+"CheckDeleteSystemPhotoViewController_automation_permissionGuide_title" = "Allow Lemon to Control Photos";
+"CheckDeleteSystemPhotoViewController_automation_permissionGuide_descText" = "Needed to collect similar photos into an album. Your photos are never uploaded.";
+"CheckDeleteSystemPhotoViewController_automation_permissionGuide_step1" = "Click Go to Settings to open Privacy & Security › Automation";
+"CheckDeleteSystemPhotoViewController_automation_permissionGuide_step2" = "Expand Tencent Lemon and turn on Photos";
+"CheckDeleteSystemPhotoViewController_automation_permissionGuide_step3" = "Come back here and click Confirm to continue";

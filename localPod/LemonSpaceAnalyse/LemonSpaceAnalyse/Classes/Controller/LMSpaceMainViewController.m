@@ -6,7 +6,7 @@
 //
 
 #import "LMSpaceMainViewController.h"
-#import <QMUICommon/LMRectangleButton.h>
+#import <QMUICommon/LMToolPageView.h>
 #import <Masonry/Masonry.h>
 #import "LMFileScanManager.h"
 #import "McSpaceAnalyseWndController.h"
@@ -25,19 +25,11 @@
 @interface LMSpaceMainViewController ()<LMFileScanManagerDelegate,NSOpenSavePanelDelegate>
 
 
-@property (weak) IBOutlet NSTextField *mainViewTitle;
-@property (weak) IBOutlet NSTextField *mainViewDesc;
-@property (weak) IBOutlet LMRectangleButton *mainViewStartButton;
-
-
-@property (weak) IBOutlet NSTextField *scanViewTitle;
-@property (weak) IBOutlet NSTextField *scanViewDesc;
-@property (weak) IBOutlet NSImageView *scanViewImageView;
-@property (weak) IBOutlet QMProgressView *scanViewProgressView;
-@property (weak) IBOutlet LMBorderButton *scanViewCancelButton;
+@property (nonatomic, strong) LMToolPageView *startView;
+@property (nonatomic, strong) LMToolPageView *scanView;
+@property (nonatomic, strong) QMProgressView *scanViewProgressView;
 
 @property(nonatomic, strong) LMFileScanManager *scanManager;
-@property(nonatomic, strong) NSImageView *mainBgImageView;
 @property(nonatomic, assign) BOOL isRestart;
 
 @end
@@ -45,7 +37,7 @@
 @implementation LMSpaceMainViewController
 
 - (instancetype)init {
-    self = [super initWithNibName:NSStringFromClass(self.class) bundle:[NSBundle bundleForClass:self.class]];
+    self = [super init];
     if (self) {
         _scanManager = [[LMFileScanManager alloc] init];
         _scanManager.delegate = self;
@@ -55,67 +47,36 @@
     return self;
 }
 
+- (void)loadView {
+    self.view = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 1056, 640)];
+}
+
 - (void)viewDidLoad {
     [super viewDidLoad];
-    [self setupViews];
-    [self initView];
-}
 
--(void)viewWillLayout{
-    [super viewWillLayout];
-    if([LMThemeManager cureentTheme] == YES){
-        self.scanViewTitle.textColor = [NSColor whiteColor];
-    }else{
-        self.scanViewTitle.textColor = [NSColor colorWithHex:0x515151 alpha:1];
-    }
-}
-    
-- (void)setupViews {
-    
-    if([LMThemeManager cureentTheme] == YES){
-        self.scanViewTitle.textColor = [NSColor whiteColor];
-    }else{
-        self.scanViewTitle.textColor = [NSColor colorWithHex:0x515151 alpha:1];
-    }
-    
-    NSImageView *imageView = [[NSImageView alloc]init];
-    self.mainBgImageView = imageView;
-    NSImage *image = [NSImage imageNamed:@"img_disk_space" withClass:[self class]] ;
+    self.startView = [[LMToolPageView alloc] initWithIcon:LMToolIconDisk
+                                                    title:NSLocalizedStringFromTableInBundle(@"Disk Analyzer", nil, [NSBundle bundleForClass:[self class]], @"")
+                                                     desc:NSLocalizedStringFromTableInBundle(@"Visually analyze file occupancy and explore storage conditions", nil, [NSBundle bundleForClass:[self class]], @"")];
+    [self.startView addPrimaryButtonWithTitle:NSLocalizedStringFromTableInBundle(@"Start", nil, [NSBundle bundleForClass:[self class]], @"") target:self action:@selector(startScanBtn:)];
 
-    [imageView setImage:image];
-    imageView.imageScaling = NSImageScaleAxesIndependently;
-    [self.view addSubview:imageView];
-    
-    [imageView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.bottom.equalTo(self.view);
-        make.right.equalTo(self.view);
-        make.width.equalTo(@(720.7));
-        make.height.equalTo(@(406));
-    }];
-}
+    self.scanView = [[LMToolPageView alloc] initWithIcon:LMToolIconDisk
+                                                   title:NSLocalizedStringFromTableInBundle(@"Scanning Macintosh HD", nil, [NSBundle bundleForClass:[self class]], @"")
+                                                    desc:nil];
+    self.scanViewProgressView = [self.scanView addProgressView];
+    [self.scanView addSecondaryButtonWithTitle:NSLocalizedStringFromTableInBundle(@"Cancel", nil, [NSBundle bundleForClass:[self class]], @"") target:self action:@selector(cancelScanBtn:)];
 
-- (void)initView {
-    
-    
-    self.mainViewTitle.stringValue = NSLocalizedStringFromTableInBundle(@"Disk Analyzer", nil, [NSBundle bundleForClass:[self class]], @"");
-
-    self.mainViewDesc.stringValue = NSLocalizedStringFromTableInBundle(@"Visually analyze file occupancy and explore storage conditions", nil, [NSBundle bundleForClass:[self class]], @"");
-    
-    self.mainViewStartButton.title = NSLocalizedStringFromTableInBundle(@"Start", nil, [NSBundle bundleForClass:[self class]], @"");
-    
-    self.scanViewTitle.stringValue = NSLocalizedStringFromTableInBundle(@"Scanning Macintosh HD", nil, [NSBundle bundleForClass:[self class]], @"");
-    self.scanViewCancelButton.title =NSLocalizedStringFromTableInBundle(@"Cancel", nil, [NSBundle bundleForClass:[self class]], @"");
-    
-    [self.view addSubview:self.scanView];
-    self.scanViewImageView.image = [NSImage imageNamed:@"ani_scanning_00000" withClass:[self class]];
-    self.scanViewProgressView.value = 0.0;
+    [self.startView showInView:self.view];
+    [self.scanView showInView:self.view];
     [self showStartView];
+}
+
+- (BOOL)scanning {
+    return !self.scanView.hidden;
 }
 
 - (void)showStartView {
     [self.startView setHidden:NO];
     [self.scanView setHidden:YES];
-    self.mainBgImageView.hidden = NO;
 
 }
 
@@ -128,7 +89,6 @@
 - (void)showScanView {
     [self.startView setHidden:YES];
     [self.scanView setHidden:NO];
-    self.mainBgImageView.hidden = YES;
 }
 
 - (void)enterResultView {
@@ -215,7 +175,7 @@
         return YES;
     return NO;
 }
-- (IBAction)startScanBtn:(id)sender {
+- (void)startScanBtn:(id)sender {
     
     NSString *userPath = @"/";
     BOOL isUserGiveFullPathPermission = [[LMBookMark defaultShareBookmark] accessingSecurityScopedResourceWithFilePath:userPath];
@@ -229,7 +189,7 @@
     [self showScanView];
 }
 
-- (IBAction)cancelScanBtn:(id)sender {
+- (void)cancelScanBtn:(id)sender {
     NSAlert *alert = [NSAlert new];
     [alert addButtonWithTitle:NSLocalizedStringFromTableInBundle(@"Continue", nil, [NSBundle bundleForClass:[self class]], @"")];
     [alert addButtonWithTitle:NSLocalizedStringFromTableInBundle(@"Stop", nil, [NSBundle bundleForClass:[self class]], @"")];
@@ -261,7 +221,7 @@
             return;
         }
         strongSelf.scanViewProgressView.value = valueNew;
-        strongSelf.scanViewDesc.stringValue = path;
+        strongSelf.scanView.descLabel.stringValue = path;
     });
 }
 

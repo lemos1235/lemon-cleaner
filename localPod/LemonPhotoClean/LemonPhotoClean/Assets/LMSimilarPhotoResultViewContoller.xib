@@ -11,6 +11,7 @@
                 <outlet property="cancelButton" destination="nxH-A7-yfS" id="luS-Iu-4IL"/>
                 <outlet property="collectionView" destination="uSQ-w8-tYH" id="bCl-0e-TLt"/>
                 <outlet property="containerScrollView" destination="Fdj-6I-oT8" id="ply-d3-LH0"/>
+                <outlet property="headerIconView" destination="IMK-pD-0iV" id="hIc-On-Pho"/>
                 <outlet property="textDesciption" destination="g8P-nY-NNt" id="pi6-cv-mD5"/>
                 <outlet property="textTotalNumDescription" destination="IRb-9e-cQd" id="mAP-Ar-DE3"/>
                 <outlet property="view" destination="Hz6-mo-xeY" id="0bl-1N-x8E"/>
@@ -25,7 +26,7 @@
                 <imageView horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="IMK-pD-0iV">
                     <rect key="frame" x="50" y="385" width="60" height="60"/>
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                    <imageCell key="cell" refusesFirstResponder="YES" alignment="left" imageScaling="proportionallyDown" image="small_logo" id="lio-y3-htS"/>
+                    <imageCell key="cell" refusesFirstResponder="YES" alignment="left" imageScaling="proportionallyDown" id="lio-y3-htS"/>
                 </imageView>
                 <textField verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="g8P-nY-NNt">
                     <rect key="frame" x="142" y="387" width="264" height="20"/>
@@ -94,6 +95,5 @@
         <userDefaultsController representsSharedInstance="YES" id="VxC-3g-IvT"/>
     </objects>
     <resources>
-        <image name="small_logo" width="180" height="180"/>
     </resources>
 </document>

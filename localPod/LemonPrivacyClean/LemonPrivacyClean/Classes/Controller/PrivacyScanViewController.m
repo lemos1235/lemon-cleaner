@@ -7,6 +7,7 @@
 //
 
 #import "PrivacyScanViewController.h"
+#import <QMUICommon/LMToolPageView.h>
 #import <QMUICommon/QMProgressView.h>
 #import <Masonry/Masonry.h>
 #import "PrivacyWindowController.h"
@@ -24,7 +25,6 @@
 
 
 @property(strong, nonatomic) QMProgressView *scanProgressView;
-@property(strong, nonatomic) NSImageView *scanProgressImageView;
 @property(strong, nonatomic) NSTextField *scanProgressTextField;
 @property(strong, nonatomic) PrivacyDataManager *manager;
 @property(readwrite, assign) ScanType scanType;
@@ -68,8 +68,12 @@
 }
 
 - (void)setupViews {
-    [self setProgressViews];
-    [self setupTextViews];
+    NSString *title = self.scanType == ScanTypeGet ? NSLocalizedStringFromTableInBundle(@"PrivacyScanViewController_setupTextViews_titleLabel_1", nil, [NSBundle bundleForClass:[self class]], @"")
+                                                   : NSLocalizedStringFromTableInBundle(@"PrivacyScanViewController_setupTextViews_titleLabel_2", nil, [NSBundle bundleForClass:[self class]], @"");
+    LMToolPageView *page = [[LMToolPageView alloc] initWithIcon:LMToolIconPrivacy title:title desc:nil];
+    self.scanProgressTextField = page.descLabel;
+    self.scanProgressView = [page addProgressView];
+    [page showInView:self.view];
 }
 
 // 开始扫描
@@ -153,69 +157,6 @@
 - (void)cancelScanPrivateData {
     [self resetDataAndStopTimer];
     [self.view.window close];
-}
-
-
-- (void)setupTextViews {
-    NSTextField *titleLabel = [LMViewHelper createNormalLabel:32 fontColor:[LMAppThemeHelper getTitleColor]];
-    [self.view addSubview:titleLabel];
-
-    switch (self.scanType) {
-        case ScanTypeGet:
-            titleLabel.stringValue = NSLocalizedStringFromTableInBundle(@"PrivacyScanViewController_setupTextViews_titleLabel_1", nil, [NSBundle bundleForClass:[self class]], @"");
-            break;
-        case ScanTypeClean:
-            titleLabel.stringValue = NSLocalizedStringFromTableInBundle(@"PrivacyScanViewController_setupTextViews_titleLabel_2", nil, [NSBundle bundleForClass:[self class]], @"");
-            break;
-    }
-
-
-    NSTextField *progressLabel = [LMViewHelper createNormalLabel:12 fontColor:[NSColor colorWithHex:0x94979B]];
-    progressLabel.font = [NSFontHelper getLightSystemFont:12];
-    [self.view addSubview:progressLabel];
-    self.scanProgressTextField = progressLabel;
-
-
-    [titleLabel mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.centerX.equalTo(self.view);
-        make.bottom.equalTo(self.view).offset(-128);
-    }];
-
-    [progressLabel mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.centerX.equalTo(self.view);
-        make.bottom.equalTo(self.view).offset(-96);
-    }];
-
-}
-
-- (void)setProgressViews {
-    self.scanProgressImageView = [[NSImageView alloc] init];
-    [self.view addSubview:self.scanProgressImageView];
-    NSImage *processImage = [NSImage imageNamed:@"privacy_clean" withClass:self.class];
-    self.scanProgressImageView.image = processImage;
-    self.scanProgressImageView.imageScaling = NSImageScaleProportionallyUpOrDown;
-
-    self.scanProgressView = [[QMProgressView alloc] initWithFrame:NSMakeRect(61, 192, 300, 5)];
-    [self.view addSubview:self.scanProgressView];
-    self.scanProgressView.minValue = 0.0;
-    self.scanProgressView.maxValue = 1.0;
-    self.scanProgressView.value = 0.0;
-    [self.scanProgressView setWantsLayer:YES];
-
-
-    [self.scanProgressImageView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.width.height.mas_equalTo(180);
-        make.centerX.equalTo(self.view);
-        make.bottom.equalTo(self.view).offset(-200);
-    }];
-
-    [self.scanProgressView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.width.mas_equalTo(300);
-        make.height.mas_equalTo(5);
-        make.centerX.equalTo(self.view);
-        make.bottom.equalTo(self.view).offset(-77);
-    }];
-
 }
 
 

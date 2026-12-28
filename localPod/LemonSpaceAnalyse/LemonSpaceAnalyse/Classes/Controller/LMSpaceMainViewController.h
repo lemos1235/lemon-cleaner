@@ -18,10 +18,10 @@
 @interface LMSpaceMainViewController : LMSpaceBaseViewController
 
 @property (nonatomic, weak) id<LMSpaceMainViewControllerDelegate> delegete;
-@property (strong) IBOutlet NSView *scanView;
-@property (weak) IBOutlet NSView *startView;
 
 - (void)showStartView;
+/// 是否正在扫描
+@property (nonatomic, readonly) BOOL scanning;
 - (void)restartScan;
 - (void)SpaceMainWindowShouldClose;
 @end

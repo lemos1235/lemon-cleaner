@@ -7,6 +7,7 @@
 //
 
 #import "LMDuplicateScanResultViewController.h"
+#import <QMUICommon/LMToolIcon.h>
 #import <Masonry/Masonry.h>
 #import "DuplicateSubItemCellView.h"
 #import "DuplicateRootCellView.h"
@@ -115,7 +116,7 @@
 - (void)setupTitleViews {
     //添加icon图标
     iconImageView = [[NSImageView alloc] init];
-    iconImageView.image = [NSImage imageNamed:@"duplicate_small" withClass:self.class];
+    iconImageView.image = [LMToolIcon imageWithKind:LMToolIconDuplicate size:56];
     iconImageView.imageScaling = NSImageScaleProportionallyUpOrDown;
     [self.view addSubview:iconImageView];
 
@@ -147,9 +148,9 @@
     [_cleanBtn setEnabled:NO];
 
     [iconImageView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.width.height.mas_equalTo(66);
-        make.left.mas_equalTo(44);
-        make.top.mas_equalTo(35);
+        make.width.height.mas_equalTo(56);
+        make.left.mas_equalTo(40);
+        make.top.mas_equalTo(38);
     }];
 
 
@@ -173,9 +174,9 @@
 
     [_cleanBtn mas_makeConstraints:^(MASConstraintMaker *make) {
         make.right.equalTo(self.view).offset(-31);
-        make.top.mas_equalTo(self.view).offset(41);
-        make.width.mas_equalTo(148);
-        make.height.mas_equalTo(48);
+        make.centerY.equalTo(self->iconImageView);
+        make.width.mas_equalTo(132);
+        make.height.mas_equalTo(40);
     }];
 }
 

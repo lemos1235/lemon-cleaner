@@ -57,10 +57,12 @@
     view.layer.backgroundColor = [NSColor clearColor].CGColor;
     self.view = view;
 }
-//
-//- (void)viewWillLayout{
-//
-//}
+
+- (void)viewWillLayout {
+    [super viewWillLayout];
+    // 基类会填充窗口底色，这里嵌在卡片里，保持透明
+    self.view.layer.backgroundColor = [NSColor clearColor].CGColor;
+}
 
 - (void)setupData{
     _pathArray = [NSMutableArray array];

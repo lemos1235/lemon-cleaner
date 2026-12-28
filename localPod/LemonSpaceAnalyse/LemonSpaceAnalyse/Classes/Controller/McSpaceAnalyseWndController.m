@@ -109,7 +109,7 @@
 }
 - (BOOL)windowShouldClose:(NSWindow *)sender {
     if (self.mainVC.view.isHidden == NO) {
-        if (self.mainVC.scanView.isHidden == NO) {
+        if (self.mainVC.scanning) {
             [self.mainVC SpaceMainWindowShouldClose];
             return NO;
         }

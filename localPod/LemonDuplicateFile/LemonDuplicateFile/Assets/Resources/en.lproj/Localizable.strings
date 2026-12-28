@@ -23,7 +23,7 @@
 "LMDuplicateResultViewController_updateTitleMessage_descTextField_1" = "Please select the files you want to remove";
 "LMDuplicateSelectFoldersViewController_initView_1553072147_1" = "Add or drop folders";
 "LMDuplicateSelectFoldersViewController_initView__titleLabel_2" = "Duplicate file";
-"LMDuplicateSelectFoldersViewController_initView__descLabel_3" = "Add folers, retrieve and delete duplicate files";
+"LMDuplicateSelectFoldersViewController_initView__descLabel_3" = "Add folders, retrieve and delete duplicate files";
 "LMDuplicateSelectFoldersViewController_initView_1553072147_4" = "Scan";
 "LMDuplicateCleanResultViewController_initView_cleanTitleLabel_1" = "Cleanup complete";
 "LMDuplicateCleanResultViewController_initView_cleanSubTitleLabel_2" = " The files have been moved to trash";

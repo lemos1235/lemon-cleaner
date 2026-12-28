@@ -7,13 +7,13 @@
 //
 
 #import "LMFloderAddViewController.h"
-#import <QMUICommon/LMSelectorDropView.h>
+#import <QMUICommon/LMToolPageView.h>
+#import <QMUICommon/LMFolderDropOverlayView.h>
 #import "LMPhotoFileScanManager.h"
 #import "LMPhotoCleanerWndController.h"
 #import <QMUICommon/LMViewHelper.h>
 #import <Masonry/Masonry.h>
 #import <QMUICommon/LMiCloudPathHelper.h>
-#import <QMUICommon/LMGradientTitleButton.h>
 #import <QMCoreFunction/NSString+Extension.h>
 #import <Masonry/Masonry.h>
 #import <QMUICommon/NSFontHelper.h>
@@ -21,7 +21,6 @@
 #import <QMCoreFunction/QMShellExcuteHelper.h>
 #import <QMCoreFunction/NSString+Extension.h>
 #import <QMCoreFunction/LanguageHelper.h>
-#import <QMUICommon/GetFullAccessWndController.h>
 #import <QMCoreFunction/LMAuthorizationManager.h>
 #import <QMCoreFunction/NSImage+Extension.h>
 #import <QMUICommon/LMPermissionGuideWndController.h>
@@ -35,167 +34,48 @@
 #import <QMUICommon/FullDiskAccessPermissionViewController.h>
 
 @interface LMFloderAddViewController ()<LMFolderSelectorDelegate, NSDraggingDestination>{
-    NSBundle *myBundle;
-    LMSelectorDropView *selectorDropView;
     NSTimeInterval addActionClickTimeInterval;
     PathSelectViewController *pathSelectViewController;
-    CAShapeLayer *dragShadowViewlayer;
 }
-//@property (nonatomic,nonnull) IBOutlet LMGradientTitleButton *addPath;
 
-@property (weak) IBOutlet NSTextField *titleTextFileld;
-@property (weak) IBOutlet NSTextField *descTextField;
-@property (strong, nonatomic) LMGradientTitleButton *ok;
 @property (nonatomic,nonnull) NSButton *operateButton;
-@property(weak) NSView* dragShadowView;
-@property(weak) NSImageView* mainBgImageView;
+@property (nonatomic, strong) LMFolderDropOverlayView *dragShadowView;
 
-@property (strong,nonatomic) LMPermissionGuideWndController *permissionGuideWndController;
 
 @end
 
 
 @implementation LMFloderAddViewController
 
-- (instancetype)init
-{
-    self = [super initWithNibName:NSStringFromClass(self.class) bundle:[NSBundle bundleForClass:self.class]];
-    if (self) {
-        myBundle = [NSBundle bundleForClass:[self class]];
-    }
-    return self;
-}
-
--(void)initViewText{
-    [self.titleTextFileld setStringValue:NSLocalizedStringFromTableInBundle(@"LMFloderAddViewController_initViewText_titleTextFileld_1", nil, [NSBundle bundleForClass:[self class]], @"")];
-    [self setTitleColorForTextField:self.titleTextFileld];
-}
-
--(void)setupViews{
-    [self.descTextField mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.top.equalTo(self.titleTextFileld.mas_bottom);
-        make.left.equalTo(self.titleTextFileld.mas_left);
-    }];
-    
-    [self initPathSelectViewController];
-    [self.operateButton mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.width.mas_equalTo(148);
-        make.height.mas_equalTo(48);
-        make.top.equalTo(self->pathSelectViewController.view.mas_bottom).offset(32);
-        make.left.equalTo(self.descTextField);
-    }];
-    
-//    self.view.layer
-    //设置插画背景图
-    NSImageView *imageView = [[NSImageView alloc]init];
-    self.mainBgImageView = imageView;
-    NSImage *image = [NSImage imageNamed:@"photo_clean_main_bg" withClass:self.class];
-    [imageView setImage:image];
-    [self.view addSubview:imageView];
-//    [self.mainBgImageView registerForDraggedTypes:[NSArray arrayWithObjects:NSFilenamesPboardType,nil]];
-//    [self.mainBgImageView ap_forwardDraggingDestinationTo:self];
-    [imageView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.bottom.equalTo(self.view);
-        make.right.equalTo(self.view).offset(10);
-    }];
-}
-
--(void)initPathSelectViewController{
-    pathSelectViewController = [[PathSelectViewController alloc]init];
-    pathSelectViewController.sourceType = 1;    //重复文件
-    pathSelectViewController.delegate = self;
-    [self addChildViewController:pathSelectViewController];
-    [self.view addSubview:pathSelectViewController.view];
-    [pathSelectViewController.view mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.width.equalTo(@400);
-        make.height.equalTo(@80);
-        make.left.equalTo(self.descTextField.mas_left);
-        make.top.equalTo(self.descTextField.mas_bottom).offset(30);
-    }];
+- (void)loadView {
+    self.view = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 780, 482)];
 }
 
 - (void)viewDidLoad {
     [super viewDidLoad];
-//    [self.view setWantsLayer:YES];
-//    [self.view.layer setBackgroundColor:[[NSColor whiteColor] CGColor]];
-    
-    self.operateButton = [LMViewHelper createNormalGreenButton:20 title:NSLocalizedStringFromTableInBundle(@"LMFloderAddViewController_viewDidLoad_1553065843_1", nil, [NSBundle bundleForClass:[self class]], @"")];
-    [self.view addSubview:self.operateButton];
-    self.operateButton.target = self;
-    self.operateButton.action = @selector(actionStartScan);
+
+    pathSelectViewController = [[PathSelectViewController alloc]init];
+    pathSelectViewController.sourceType = 1;    //相似照片
+    pathSelectViewController.delegate = self;
+    [self addChildViewController:pathSelectViewController];
+
+    LMToolPageView *page = [[LMToolPageView alloc] initWithIcon:LMToolIconPhoto
+                                                          title:NSLocalizedStringFromTableInBundle(@"LMFloderAddViewController_initViewText_titleTextFileld_1", nil, [NSBundle bundleForClass:[self class]], @"")
+                                                           desc:NSLocalizedStringFromTableInBundle(@"LMFloderAddViewController_initViewText_descTextField_2", nil, [NSBundle bundleForClass:[self class]], @"")];
+    [page addCardWithView:pathSelectViewController.view size:NSMakeSize(400, 80)];
+    self.operateButton = [page addPrimaryButtonWithTitle:NSLocalizedStringFromTableInBundle(@"LMFloderAddViewController_viewDidLoad_1553065843_1", nil, [NSBundle bundleForClass:[self class]], @"") target:self action:@selector(actionStartScan)];
     [self.operateButton setEnabled:NO];
-    
-    LMSelectorDropView *dropView = [[LMSelectorDropView alloc] initWithFrame:NSMakeRect(79, 131, 220, 220)];
-    dropView.addFilesTipString = NSLocalizedStringFromTableInBundle(@"LMFloderAddViewController_viewDidLoad_1553065843_2", nil, [NSBundle bundleForClass:[self class]], @"");
-    [dropView awakeFromNib];
-    
-    NSString *photoPath = [NSString stringWithFormat:@"%@/Pictures/Photos Library.photoslibrary", [NSString getUserHomePath]];
-    
-    BOOL isDirectory;
-    NSFileManager *fileManager = [NSFileManager defaultManager];
-    BOOL isExist = [fileManager fileExistsAtPath:photoPath isDirectory:&isDirectory];
-    if(!isExist){
-        photoPath = [NSString stringWithFormat:@"%@/Pictures/照片图库.photoslibrary", [NSString getUserHomePath]];
-        isExist = [fileManager fileExistsAtPath:photoPath isDirectory:&isDirectory];
-    }
-    
-    self.descTextField.font = [NSFontHelper getLightSystemFont:16];
-        [self.descTextField setStringValue:[NSString stringWithFormat:@"%@",NSLocalizedStringFromTableInBundle(@"LMFloderAddViewController_initViewText_descTextField_2", nil, [NSBundle bundleForClass:[self class]], @"")]];
-    [self setupViews];
-    [self initViewText];
+    [page showInView:self.view];
+
     [self initShadowView];
 }
 
 /// 创建拖拽的蒙层 响应拖拽效果，拖拽时响应蒙层
 -(void)initShadowView{
-    NSView *dragShadowView = [[NSView alloc]init];
-    dragShadowView.wantsLayer = YES;
-    self.dragShadowView = dragShadowView;
-    
     [self.view registerForDraggedTypes:[NSArray arrayWithObjects:NSFilenamesPboardType,nil]];
     [self.view ap_forwardDraggingDestinationTo:self];
-    [self.view addSubview:dragShadowView];
-    [self.dragShadowView setHidden:YES];
-    [self.dragShadowView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.top.equalTo(self.view).offset(28);
-        make.left.equalTo(self.view).offset(28);
-        make.right.equalTo(self.view).offset(-28);
-        make.bottom.equalTo(self.view).offset(-28);
-    }];
-    
-    NSImageView *imageView = [[NSImageView alloc]init];
-    [imageView setImage:[NSImage imageNamed:@"add_folder_drag_view_btn_bg" withClass:self.class]];
-    
-    [self.dragShadowView addSubview:imageView];
-    [imageView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.bottom.equalTo(self.dragShadowView.mas_bottom).offset(-30);
-        make.centerX.equalTo(self.dragShadowView);
-    }];
-    
-    NSTextField *textField = [LMViewHelper createNormalLabel:12 fontColor:[NSColor whiteColor] fonttype:LMFontTypeLight];
-    textField.stringValue = NSLocalizedStringFromTableInBundle(@"add_folder_drag_folder_tips", nil, [NSBundle mainBundle], @"");
-    [self.dragShadowView addSubview:textField];
-    [textField mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.centerY.equalTo(imageView);
-        make.centerX.equalTo(self.dragShadowView);
-    }];
-    
-}
-
-- (void)viewDidLayout{
-    //设置拖拽view的边框和背景
-    if(!dragShadowViewlayer){
-        dragShadowViewlayer = [CAShapeLayer layer];
-    }
-    dragShadowViewlayer.strokeColor = [NSColor colorWithHex:0x027BFF].CGColor;
-    dragShadowViewlayer.path = [[NSBezierPath bezierPathWithRect:self.dragShadowView.bounds] copyQuartzPath];
-    dragShadowViewlayer.frame = self.dragShadowView.bounds;
-    dragShadowViewlayer.lineWidth = 1;
-    dragShadowViewlayer.cornerRadius = 10;
-    dragShadowViewlayer.lineCap = @"kCALineCapRound";
-    dragShadowViewlayer.lineDashPattern = @[@10,@10];
-    dragShadowViewlayer.fillColor = [LMAppThemeHelper getDragShadowViewBgColor].CGColor;
-    [self.dragShadowView.layer addSublayer:dragShadowViewlayer];
+    self.dragShadowView = [[LMFolderDropOverlayView alloc] initWithText:NSLocalizedString(@"add_folder_drag_folder_tips", nil)];
+    [self.dragShadowView showInView:self.view];
 }
 
 - (NSDragOperation)draggingEntered:(id<NSDraggingInfo>)sender{
@@ -223,17 +103,11 @@
     [self.dragShadowView setHidden: YES];
 }
 
-- (void)viewDidAppear{
-    [super viewDidAppear];
-    [selectorDropView showDefatulsState:NO];
-}
-
 - (void)duplicateChoosePathChanged:(NSString *)path isRemove:(BOOL)remove
 {
     NSString *photoPath = [NSString stringWithFormat:@"%@/Pictures", [NSString getUserHomePath]];
     NSString *photoslibraryPath = @"photoslibrary";
 
-    [self.operateButton setEnabled:[[selectorDropView duplicateChoosePaths] count] > 0];
     [self.operateButton setEnabled:[[pathSelectViewController getChoosePaths] count] > 0];
 }
 
@@ -337,7 +211,7 @@
 }
 
 #pragma mark action
-- (IBAction)actionStartScan{
+- (void)actionStartScan{
     NSLog(@"LMPhotoCleaner--->actionStartScan");
     //    NSArray *choosePaths = [selectorDropView duplicateChoosePaths];
     NSArray *choosePaths = [pathSelectViewController getChoosePaths];
@@ -413,36 +287,25 @@
     [alert setMessageText:title];
     [alert beginSheetModalForWindow:[self.view window] completionHandler:^(NSModalResponse returnCode) {
         if(returnCode == NSAlertFirstButtonReturn){
+            [alert.window orderOut:nil];    // 引导是模态窗口，先收起这个提示框
             [self openPermissinGuideWindow];
         }
     }];
 }
 
--(CGPoint)getCenterPoint
-{
-    CGPoint origin = self.view.window.frame.origin;
-    CGSize size = self.view.window.frame.size;
-    return CGPointMake(origin.x + size.width / 2, origin.y + size.height / 2);
+-(void)openPermissinGuideWindow{
+    LMPermissionGuideWndController *guide = [[LMPermissionGuideWndController alloc] initWithTitle:[self guideText:@"title"]
+                                                                                             desc:[self guideText:@"descText"]
+                                                                                            steps:@[[self guideText:@"step1"], [self guideText:@"step2"], [self guideText:@"step3"]]];
+    guide.settingAction = ^{
+        [LMAuthorizationManager openPrivacyPhotoPreference];
+    };
+    [guide runModalCenteredOnWindow:self.view.window];
 }
 
--(void)openPermissinGuideWindow{
-    CGPoint centerPoint = [self getCenterPoint];
-    if(!self.permissionGuideWndController){
-        
-        NSString *imageName = @"access_photo_permission_guide_ch";
-        if([LanguageHelper getCurrentSystemLanguageType] == SystemLanguageTypeEnglish){
-            imageName = @"access_photo_permission_guide_en";
-        }
-        NSString *title = NSLocalizedStringFromTableInBundle(@"LMFloderAddViewController_accessPhoto_permissionGuide_title", nil, [NSBundle bundleForClass:[self class]], @"");
-        NSString *descText = NSLocalizedStringFromTableInBundle(@"LMFloderAddViewController_accessPhoto_permissionGuide_descText", nil, [NSBundle bundleForClass:[self class]], @"");
-        self.permissionGuideWndController = [[LMPermissionGuideWndController alloc] initWithParaentCenterPos:centerPoint title:title descText:descText image:[NSImage imageNamed:imageName withClass:self.class]];
-        self.permissionGuideWndController.settingButtonEvent = ^{
-            [LMAuthorizationManager openPrivacyPhotoPreference];
-        };
-    }
-    [self.permissionGuideWndController loadWindow];
-    [self presentViewControllerAsModalWindow:self.permissionGuideWndController.contentViewController];
-//    [self.permissionGuideWndController.window makeKeyAndOrderFront:nil];
+- (NSString *)guideText:(NSString *)name {
+    NSString *key = [@"LMFloderAddViewController_accessPhoto_permissionGuide_" stringByAppendingString:name];
+    return NSLocalizedStringFromTableInBundle(key, nil, [NSBundle bundleForClass:[self class]], nil);
 }
 
 -(void)dealloc{

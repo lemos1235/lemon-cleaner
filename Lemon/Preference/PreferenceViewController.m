@@ -10,161 +10,144 @@
 #import "LemonDaemonConst.h"
 #import <Masonry/Masonry.h>
 #import <QMCoreFunction/LanguageHelper.h>
-#import <QMUICommon/LMAppThemeHelper.h>
-#import <QMUICommon/NSFontHelper.h>
+#import <QMUICommon/LMToolIcon.h>
 #import <QMUICommon/SharedPrefrenceManager.h>
 
 #define DOCK_ON_OFF_STATE @"dock_on_off_state"
 #define NEED_RELAUNCH_APP @"need_relaunch_app"
 
 @interface PreferenceViewController ()
-@property (strong) NSArray<NSButton *> *dockButtons;      // tag: 1 最小化到 Dock，0 直接退出
-@property (strong) NSArray<NSButton *> *languageButtons;  // tag: SystemLanguageType
-@property (strong) NSArray<NSButton *> *themeButtons;     // tag: V_LIGHT_MODE / V_DARK_MODE / V_FOLLOW_SYSTEM
-@property (strong) NSArray<NSView *> *dividers;
+@property (strong) NSPopUpButton *dockButton;       // tag: 1 最小化到 Dock，0 直接退出
+@property (strong) NSPopUpButton *languageButton;   // tag: 1 中文，0 英文
+@property (strong) NSPopUpButton *themeButton;      // tag: V_LIGHT_MODE / V_DARK_MODE / V_FOLLOW_SYSTEM
 @end
 
 @implementation PreferenceViewController
 
 - (void)loadView {
-    self.view = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 529, 300)];
+    self.view = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 529, 262)];
 }
 
 - (void)viewDidLoad {
     [super viewDidLoad];
 
-    NSTextField *windowTitle = [self labelWithKey:@"偏好设置" size:16];
+    NSTextField *windowTitle = [NSTextField labelWithString:NSLocalizedString(@"偏好设置", nil)];
+    windowTitle.font = [NSFont systemFontOfSize:15 weight:NSFontWeightSemibold];
     [self.view addSubview:windowTitle];
     [windowTitle mas_makeConstraints:^(MASConstraintMaker *make) {
         make.centerX.equalTo(self.view);
         make.top.equalTo(self.view).offset(12);
     }];
 
-    self.dockButtons = @[[self radioWithKey:@"最小化到程序坞（Dock栏），不退出程序" tag:1 action:@selector(changeDock:)],
-                         [self radioWithKey:@"直接退出程序" tag:0 action:@selector(changeDock:)]];
-    self.languageButtons = @[[self radioWithKey:@"简体中文" tag:1 action:@selector(changeLanguage:)],
-                             [self radioWithKey:@"English" tag:0 action:@selector(changeLanguage:)]];
-    self.themeButtons = @[[self radioWithKey:@"浅色主题" tag:V_LIGHT_MODE action:@selector(changeTheme:)],
-                          [self radioWithKey:@"深色主题" tag:V_DARK_MODE action:@selector(changeTheme:)],
-                          [self radioWithKey:@"跟随系统" tag:V_FOLLOW_SYSTEM action:@selector(changeTheme:)]];
+    self.dockButton = [self popUpWithItems:@[@"最小化到程序坞（Dock栏），不退出程序", @"直接退出程序"] tags:@[@1, @0] action:@selector(changeDock:)];
+    self.languageButton = [self popUpWithItems:@[@"简体中文", @"English"] tags:@[@1, @0] action:@selector(changeLanguage:)];
+    self.themeButton = [self popUpWithItems:@[@"浅色主题", @"深色主题", @"跟随系统"] tags:@[@V_LIGHT_MODE, @V_DARK_MODE, @V_FOLLOW_SYSTEM] action:@selector(changeTheme:)];
 
-    NSView *dockDivider = [self divider];
-    NSView *languageDivider = [self divider];
-    self.dividers = @[dockDivider, languageDivider];
-
-    NSView *last = [self addSection:@"关闭主面板" buttons:self.dockButtons vertical:YES below:windowTitle offset:24];
-    last = [self addDivider:dockDivider below:last];
-    last = [self addSection:@"语言设置" buttons:self.languageButtons vertical:NO below:last offset:18];
-    last = [self addDivider:languageDivider below:last];
-    [self addSection:@"主题设置" buttons:self.themeButtons vertical:NO below:last offset:18];
+    NSBox *card = [[NSBox alloc] init];
+    card.boxType = NSBoxCustom;
+    card.borderWidth = 0;
+    card.cornerRadius = 12;
+    card.fillColor = [NSColor colorNamed:@"tool_panel_bg_color" bundle:[NSBundle bundleForClass:[LMToolIcon class]]];
+    [self.view addSubview:card];
+    [card mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.top.equalTo(self.view).offset(52);
+        make.left.equalTo(self.view).offset(24);
+        make.right.bottom.equalTo(self.view).offset(-24);
+    }];
+    NSStackView *rows = [NSStackView stackViewWithViews:@[[self rowWithTitle:@"关闭主面板" control:self.dockButton], [self divider],
+                                                          [self rowWithTitle:@"语言设置" control:self.languageButton], [self divider],
+                                                          [self rowWithTitle:@"主题设置" control:self.themeButton]]];
+    rows.orientation = NSUserInterfaceLayoutOrientationVertical;
+    rows.spacing = 0;
+    [card addSubview:rows];
+    [rows mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.left.equalTo(card).offset(16);
+        make.right.equalTo(card).offset(-16);
+        make.centerY.equalTo(card);
+    }];
+    for (NSView *row in rows.arrangedSubviews) {
+        [row mas_makeConstraints:^(MASConstraintMaker *make) {
+            make.width.equalTo(rows);
+        }];
+    }
 
     [self refreshButtons];
 }
 
-- (void)viewWillLayout {
-    [super viewWillLayout];
-    for (NSView *divider in self.dividers) {
-        [LMAppThemeHelper setDivideLineColorFor:divider];
-    }
-}
-
 #pragma mark - build view
 
-- (NSTextField *)labelWithKey:(NSString *)key size:(CGFloat)size {
-    NSTextField *label = [NSTextField labelWithString:NSLocalizedString(key, nil)];
-    label.font = [NSFont systemFontOfSize:size];
-    label.textColor = [LMAppThemeHelper getTitleColor];
-    return label;
-}
-
-- (NSButton *)radioWithKey:(NSString *)key tag:(NSInteger)tag action:(SEL)action {
-    NSButton *button = [NSButton radioButtonWithTitle:NSLocalizedString(key, nil) target:self action:action];
-    button.font = [NSFontHelper getLightSystemFont:12];
-    button.tag = tag;
+- (NSPopUpButton *)popUpWithItems:(NSArray<NSString *> *)keys tags:(NSArray<NSNumber *> *)tags action:(SEL)action {
+    NSPopUpButton *button = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:NO];
+    [keys enumerateObjectsUsingBlock:^(NSString *key, NSUInteger index, BOOL *stop) {
+        [button addItemWithTitle:NSLocalizedString(key, nil)];
+        button.lastItem.tag = tags[index].integerValue;
+    }];
+    button.target = self;
+    button.action = action;
     return button;
 }
 
+- (NSView *)rowWithTitle:(NSString *)key control:(NSView *)control {
+    NSView *row = [[NSView alloc] init];
+    NSTextField *label = [NSTextField labelWithString:NSLocalizedString(key, nil)];
+    label.font = [NSFont systemFontOfSize:13];
+    [row addSubview:label];
+    [row addSubview:control];
+    [row mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.height.equalTo(@54);
+    }];
+    [label mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.left.centerY.equalTo(row);
+    }];
+    [control mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.right.centerY.equalTo(row);
+    }];
+    return row;
+}
+
 - (NSView *)divider {
-    NSView *divider = [[NSView alloc] init];
-    divider.wantsLayer = YES;
+    NSBox *divider = [[NSBox alloc] init];
+    divider.boxType = NSBoxSeparator;
     return divider;
-}
-
-- (NSView *)addDivider:(NSView *)divider below:(NSView *)above {
-    [self.view addSubview:divider];
-    [divider mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.top.equalTo(above.mas_bottom).offset(18);
-        make.left.equalTo(self.view).offset(24);
-        make.right.equalTo(self.view).offset(-24);
-        make.height.equalTo(@1);
-    }];
-    return divider;
-}
-
-- (NSView *)addSection:(NSString *)titleKey buttons:(NSArray<NSButton *> *)buttons vertical:(BOOL)vertical below:(NSView *)above offset:(CGFloat)offset {
-    // 单选按钮按「同一父视图 + 同一 action」互斥，每组的 action 不同，互不影响
-    NSTextField *title = [self labelWithKey:titleKey size:14];
-    [self.view addSubview:title];
-    [title mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.top.equalTo(above.mas_bottom).offset(offset);
-        make.left.equalTo(self.view).offset(24);
-    }];
-
-    NSStackView *stack = [NSStackView stackViewWithViews:buttons];
-    stack.orientation = vertical ? NSUserInterfaceLayoutOrientationVertical : NSUserInterfaceLayoutOrientationHorizontal;
-    stack.alignment = vertical ? NSLayoutAttributeLeading : NSLayoutAttributeCenterY;
-    stack.spacing = vertical ? 8 : 24;
-    [self.view addSubview:stack];
-    [stack mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.top.equalTo(title.mas_bottom).offset(10);
-        make.left.equalTo(title);
-    }];
-    return stack;
 }
 
 #pragma mark - state
-
-- (void)select:(NSInteger)tag in:(NSArray<NSButton *> *)buttons {
-    for (NSButton *button in buttons) {
-        button.state = button.tag == tag ? NSControlStateValueOn : NSControlStateValueOff;
-    }
-}
 
 - (NSInteger)currentLanguageTag {
     return [LanguageHelper getCurrentSystemLanguageType] == SystemLanguageTypeChinese ? 1 : 0;
 }
 
 - (void)refreshButtons {
-    [self select:[SharedPrefrenceManager getBool:DOCK_ON_OFF_STATE] ? 1 : 0 in:self.dockButtons];
-    [self select:[self currentLanguageTag] in:self.languageButtons];
-    [self select:[[NSUserDefaults standardUserDefaults] integerForKey:K_THEME_MODE_SETTED] in:self.themeButtons];
+    [self.dockButton selectItemWithTag:[SharedPrefrenceManager getBool:DOCK_ON_OFF_STATE] ? 1 : 0];
+    [self.languageButton selectItemWithTag:[self currentLanguageTag]];
+    [self.themeButton selectItemWithTag:[[NSUserDefaults standardUserDefaults] integerForKey:K_THEME_MODE_SETTED]];
 }
 
 #pragma mark - actions
 
-- (void)changeDock:(NSButton *)sender {
-    [SharedPrefrenceManager putBool:sender.tag == 1 withKey:DOCK_ON_OFF_STATE];
+- (void)changeDock:(NSPopUpButton *)sender {
+    [SharedPrefrenceManager putBool:sender.selectedTag == 1 withKey:DOCK_ON_OFF_STATE];
     [self refreshButtons];
 }
 
-- (void)changeTheme:(NSButton *)sender {
+- (void)changeTheme:(NSPopUpButton *)sender {
     NSAppearance *appearance = nil;
-    if (sender.tag == V_LIGHT_MODE) {
+    if (sender.selectedTag == V_LIGHT_MODE) {
         appearance = [NSAppearance appearanceNamed:NSAppearanceNameAqua];
-    } else if (sender.tag == V_DARK_MODE) {
+    } else if (sender.selectedTag == V_DARK_MODE) {
         appearance = [NSAppearance appearanceNamed:NSAppearanceNameDarkAqua];
     }
     [NSApp setAppearance:appearance];
-    [[NSUserDefaults standardUserDefaults] setInteger:sender.tag forKey:K_THEME_MODE_SETTED];
+    [[NSUserDefaults standardUserDefaults] setInteger:sender.selectedTag forKey:K_THEME_MODE_SETTED];
     [self refreshButtons];
 }
 
-- (void)changeLanguage:(NSButton *)sender {
-    if (sender.tag == [self currentLanguageTag]) {
+- (void)changeLanguage:(NSPopUpButton *)sender {
+    if (sender.selectedTag == [self currentLanguageTag]) {
         return;
     }
-    NSString *language = sender.tag == 1 ? @"zh-Hans" : @"en";
-    [self refreshButtons];  // 确认重启之前保持原来的选中状态
+    NSString *language = sender.selectedTag == 1 ? @"zh-Hans" : @"en";
+    [self refreshButtons];  // 确认重启之前恢复原来的选中项
 
     NSAlert *alert = [[NSAlert alloc] init];
     alert.alertStyle = NSAlertStyleInformational;

@@ -228,8 +228,7 @@
         if ([strongDelegate respondsToSelector:@selector(progressRate:progressStr:)]) {
             [strongDelegate progressRate:1 progressStr:path];
         }
-        pthread_mutex_destroy(&self->lock);
-        pthread_cond_destroy(&self->loopCondition);
+        // lock 只在 init 创建一次，重新扫描还要复用，只能在 dealloc 里销毁
         
         if ([self.delegate respondsToSelector:@selector(progressRate:progressStr:)]) {
             [self.delegate progressRate:1 progressStr:self.searchPath];

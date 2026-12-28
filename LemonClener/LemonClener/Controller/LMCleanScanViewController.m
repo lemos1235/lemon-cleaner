@@ -33,7 +33,7 @@
 #import <QMUICommon/FullDiskAccessPermissionViewController.h>
 #import <QMUICommon/QMBaseWindowController.h>
 #import "LemonVCModel.h"
-#import <QMUICommon/GetFullAccessWndController.h>
+#import <QMUICommon/LMPermissionGuideWndController.h>
 #import <sys/sysctl.h>
 
 #define kQMNetworkFileChangedNotificaton    @"QMNetworkFileChangedNotificaton"    //数据文件更新的通知
@@ -107,8 +107,6 @@
     NSBundle *bundle;
     BOOL isUserGiveHomePathPermission;
     
-    //动画计数，用于屏蔽动画中点击事件或跳转逻辑（切换动画同一时间只有一套，可以用一个计数简单处理）
-    GetFullAccessWndController *_getFullAccessController;
     // 用于标记本次启动是否展示过首次安装的权限弹窗
     BOOL _isShowedFullAccessWhenFirstInstallation;
 }
@@ -214,7 +212,7 @@
     [self initData];
     [self initView];
     if([FullDiskAccessPermissionViewController needShowRequestFullDiskAccessPermissionAlert]){
-        [FullDiskAccessPermissionViewController showFullDiskAccessRequestIfNeededWithParentController:self sourceType:MAIN_CLEANER_SMALL_VIEW];
+        [FullDiskAccessPermissionViewController showFullDiskAccessRequestIfNeededWithParentController:self];
         _isShowedFullAccessWhenFirstInstallation = YES;
     }
     
@@ -1520,12 +1518,7 @@
 }
 
 - (void)showFullDiskPrivacySettingPage {
-    if (_getFullAccessController == nil) {
-        _getFullAccessController = [GetFullAccessWndController shareInstance];
-        _getFullAccessController.style = GetFullDiskPopVCStylePreScan;
-        [_getFullAccessController setParaentCenterPos:[self getCenterPoint] suceessSeting:nil];
-    }
-    [_getFullAccessController.window makeKeyAndOrderFront:nil];
+    [LMPermissionGuideWndController showFullDiskAccessGuideCenteredOnWindow:self.view.window];
 }
 
 #pragma mark -- NSOpenSavePanelDelegate

@@ -8,12 +8,12 @@
 
 #import "LMToolViewController.h"
 #import "LMToolCardView.h"
+#import <QMUICommon/LMToolIcon.h>
 #import <Masonry/Masonry.h>
 #import <LemonClener/ToolModel.h>
 #import <LemonClener/CleanerCantant.h>
 #import <LemonClener/LemonVCModel.h>
 #import <QMCoreFunction/LanguageHelper.h>
-#import <QMCoreFunction/NSColor+Extension.h>
 #import <QMCoreFunction/NSBundle+LMLanguage.h>
 #import <QMUICommon/QMBaseWindowController.h>
 #import <QMUICommon/FullDiskAccessPermissionViewController.h>
@@ -48,7 +48,6 @@ static const CGFloat kCardSpacing = 10;
     for (NSDictionary *item in [NSDictionary dictionaryWithContentsOfFile:path].allValues) {
         if ([item isKindOfClass:[NSDictionary class]]) {
             [tools addObject:[[ToolModel alloc] initWithToolId:item[@"toolId"]
-                                                   toolPicName:item[@"toolPicName"]
                                                      className:item[@"className"]
                                                       toolName:item[@"toolName"]
                                                       toolDesc:item[@"toolDesc"]
@@ -61,25 +60,12 @@ static const CGFloat kCardSpacing = 10;
     return tools;
 }
 
-// 工具的 SF Symbols 图标和底色，以 className 为 key
-- (LMToolCardView *)cardForTool:(ToolModel *)tool {
-    NSDictionary<NSString *, NSArray *> *styles = @{
-        @"McBigFileWndController" : @[@"shippingbox.fill", @0x3B82F6],
-        @"LMDuplicateWindowController" : @[@"doc.on.doc.fill", @0x8B5CF6],
-        @"LMPhotoCleanerWndController" : @[@"photo.fill.on.rectangle.fill", @0xEC5A8D],
-        @"PrivacyWindowController" : @[@"hand.raised.fill", @0x14B8A6],
-        @"McSpaceAnalyseWndController" : @[@"internaldrive.fill", @0xF59E0B],
-    };
-    NSArray *style = styles[tool.className] ?: @[@"wrench.and.screwdriver.fill", @0x6B7280];
-    return [[LMToolCardView alloc] initWithToolModel:tool symbolName:style[0] color:[NSColor colorWithHex:[style[1] unsignedIntValue]]];
-}
-
 // 标题下方每个工具一行，平分剩余高度
 - (void)setupCards {
     NSBox *background = [[NSBox alloc] init];
     background.boxType = NSBoxCustom;
     background.borderWidth = 0;
-    background.fillColor = [NSColor colorNamed:@"tool_panel_bg_color"];
+    background.fillColor = [NSColor colorNamed:@"tool_panel_bg_color" bundle:[NSBundle bundleForClass:[LMToolIcon class]]];
     [self.view addSubview:background];
     [background mas_makeConstraints:^(MASConstraintMaker *make) {
         make.edges.equalTo(self.view);
@@ -94,7 +80,7 @@ static const CGFloat kCardSpacing = 10;
 
     LMToolCardView *previous = nil;
     for (ToolModel *tool in [self loadTools]) {
-        LMToolCardView *card = [self cardForTool:tool];
+        LMToolCardView *card = [[LMToolCardView alloc] initWithToolModel:tool];
         card.target = self;
         card.action = @selector(clickCard:);
         [self.view addSubview:card];
@@ -121,9 +107,7 @@ static const CGFloat kCardSpacing = 10;
     NSString *className = card.toolModel.className;
     // 除浏览器隐私外都要读取用户文件，先检查完全磁盘访问权限
     if (![className isEqualToString:@"PrivacyWindowController"]
-        && [FullDiskAccessPermissionViewController showFullDiskAccessRequestIfNeededWithParentController:self
-                                                                                                   title:NSLocalizedString(@"10.15系统上，Lemon无权限访问废纸篓、桌面等文件夹，需要开启“完全磁盘访问权限”才能扫描并清理垃圾。", nil)
-                                                                                              sourceType:SMALL_TOOLS_VIEW]) {
+        && [FullDiskAccessPermissionViewController showFullDiskAccessRequestIfNeededWithParentController:self]) {
         return;
     }
     [self openToolWithClassName:className];

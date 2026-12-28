@@ -10,9 +10,6 @@
 #import "LMItem.h"
 #import <Masonry/Masonry.h>
 
-#import "NSColor+Extension.h"
-#import "LMPopoverRootView.h"
-
 @interface LMSpaceBubbleViewController ()
 
 @property(nonatomic, strong) NSImageView *iconImage;
@@ -29,12 +26,7 @@
 
 - (void)viewDidLoad {
     [super viewDidLoad];
-    // Do view setup here.s
-    
-//    self.view.wantsLayer = YES;
-//    self.view.layer.backgroundColor = [NSColor blackColor].CGColor;
-    
-    
+    // 背景由 NSPopover 自身的材质提供，这里的文字只用语义色，不画底色
     self.iconImage = [[NSImageView alloc] init];
     [self.view addSubview:self.iconImage];
     [self.iconImage mas_makeConstraints:^(MASConstraintMaker *make) {
@@ -48,8 +40,8 @@
     self.nameLabel.bordered = NO;
     self.nameLabel.editable = NO;
     self.nameLabel.alignment = NSTextAlignmentLeft;
-    self.nameLabel.textColor = [NSColor whiteColor];
-    self.nameLabel.backgroundColor = [NSColor blackColor];
+    self.nameLabel.textColor = [NSColor labelColor];
+    self.nameLabel.drawsBackground = NO;
     [self.view addSubview:self.nameLabel];
     [self.nameLabel mas_makeConstraints:^(MASConstraintMaker *make) {
         make.height.equalTo(@16);
@@ -64,8 +56,8 @@
     self.sizeLabel.font = [NSFont systemFontOfSize:12.0];
     self.sizeLabel.bordered = NO;
     self.sizeLabel.editable = NO;
-    self.sizeLabel.backgroundColor = [NSColor blackColor];
-    self.sizeLabel.textColor = [NSColor whiteColor];
+    self.sizeLabel.drawsBackground = NO;
+    self.sizeLabel.textColor = [NSColor labelColor];
     [self.view addSubview:self.sizeLabel];
     [self.sizeLabel mas_makeConstraints:^(MASConstraintMaker *make) {
         make.height.equalTo(@14);
@@ -75,8 +67,9 @@
     //
     self.box = [[NSBox alloc] init];
     self.box.boxType = NSBoxCustom;
-    self.box.wantsLayer = YES;
-    self.box.layer.backgroundColor = [NSColor colorWithHex:0xC0C0C0].CGColor;
+    self.box.titlePosition = NSNoTitle;
+    self.box.borderWidth = 0;
+    self.box.fillColor = [NSColor tertiaryLabelColor];
     [self.view addSubview:self.box];
     [self.box mas_makeConstraints:^(MASConstraintMaker *make) {
         make.height.equalTo(@12);
@@ -90,8 +83,8 @@
     self.subLabel.font = [NSFont systemFontOfSize:12.0];
     self.subLabel.bordered = NO;
     self.subLabel.editable = NO;
-    self.subLabel.backgroundColor = [NSColor blackColor];
-    self.subLabel.textColor = [NSColor colorWithHex:0xC0C0C0];
+    self.subLabel.drawsBackground = NO;
+    self.subLabel.textColor = [NSColor secondaryLabelColor];
     [self.view addSubview:self.subLabel];
     [self.subLabel mas_makeConstraints:^(MASConstraintMaker *make) {
         make.height.equalTo(@14);
@@ -103,6 +96,8 @@
 
 - (void)setUpData:(LMItem *)item {
     self.item = item;
+    self.box.hidden = !self.item.isDirectory;
+    self.subLabel.hidden = !self.item.isDirectory;
     if (self.item.isDirectory == YES) {
         NSUInteger childNum = self.item.childItems.count;
         if (childNum > 9999) {
@@ -110,9 +105,6 @@
         }else{
             self.subLabel.stringValue = [NSString stringWithFormat:NSLocalizedStringFromTableInBundle(@"%lu items", nil, [NSBundle bundleForClass:[self class]], @""),childNum];
         }
-    }else{
-        self.box.hidden = YES;
-        self.subLabel.hidden = YES;
     }
     
     NSWorkspace *workspace = [NSWorkspace sharedWorkspace];
@@ -158,10 +150,7 @@
 
 - (void)loadView
 {
-    NSRect rect = NSMakeRect(0, 0, 190 , 48);
-    LMPopoverRootView *view = [[LMPopoverRootView alloc] initWithFrame:rect];
-    self.view = view;
-    [self viewDidLoad];
+    self.view = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 190, 48)];
 }
 
 @end

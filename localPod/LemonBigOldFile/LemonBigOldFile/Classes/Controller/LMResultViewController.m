@@ -7,6 +7,7 @@
 //
 
 #import "LMResultViewController.h"
+#import <QMUICommon/LMToolIcon.h>
 #import "McBigFileWndController.h"
 #import "LMBigResultTableRowView.h"
 #import "LMRootCellView.h"
@@ -46,6 +47,7 @@
     
     BOOL _loading;
 }
+@property (weak) IBOutlet NSImageView *headerIconView;
 @property(nonatomic, strong) LMFilePreviewView *filePreviewView;
 
 @end
@@ -116,6 +118,7 @@
 
 - (void)viewDidLoad {
     [super viewDidLoad];
+    self.headerIconView.image = [LMToolIcon imageWithKind:LMToolIconBigFile size:56];
     
     [self initViewText];
     [self setupViews];

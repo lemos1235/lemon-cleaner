@@ -7,6 +7,7 @@
 //
 
 #import "LMDuplicateFileNotFoundViewController.h"
+#import <QMUICommon/LMToolPageView.h>
 #import <Masonry/Masonry.h>
 #import <QMUICommon/LMViewHelper.h>
 #import <QMCoreFunction/NSImage+Extension.h>
@@ -22,52 +23,11 @@
 
 - (void)viewDidLoad {
     [super viewDidLoad];
-    [self loadView];
-    [self initView];
-}
-
-
-- (void)initView {
-    NSImageView *imageView = [[NSImageView alloc] init];
-    self.imageView = imageView;
-    imageView.image = [NSImage imageNamed:@"duplicate_main" withClass:self.class];
-    [self.view addSubview:imageView];
-
-    NSTextField *textField = [LMViewHelper createNormalLabel:32 fontColor:[LMAppThemeHelper getTitleColor]];
-    [self.view addSubview:textField];
-    self.descLabel = textField;
-
-
-    NSButton *button = [LMViewHelper createNormalGreenButton:20 title:NSLocalizedStringFromTableInBundle(@"LMDuplicateFileNotFoundViewController_initView_button _1", nil, [NSBundle bundleForClass:[self class]], @"")];
-    button.target = self;
-    button.action = @selector(turnToSelectFileController);
-    [self.view addSubview:button];
-
-    [imageView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.width.height.mas_equalTo(180);
-        make.centerX.equalTo(self.view);
-        make.bottom.equalTo(self.view).offset(-211);
-    }];
-
-    [textField mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.bottom.equalTo(self.view).offset(-131);
-        make.centerX.equalTo(self.view);
-    }];
-
-    [button mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.width.equalTo(@148);
-        make.height.equalTo(@48);
-        make.bottom.equalTo(self.view).offset(-58);
-        make.centerX.equalTo(self.view);
-    }];
-}
-
-- (void)viewWillAppear{
-    if(_isScanCancel){
-        self.descLabel.stringValue = NSLocalizedStringFromTableInBundle(@"LMDuplicateFileNotFoundViewController_viewWillAppear_descLabel_1", nil, [NSBundle bundleForClass:[self class]], @"");
-    }else{
-        self.descLabel.stringValue = NSLocalizedStringFromTableInBundle(@"LMDuplicateFileNotFoundViewController_viewWillAppear_descLabel_2", nil, [NSBundle bundleForClass:[self class]], @"");
-    }
+    NSString *title = _isScanCancel ? NSLocalizedStringFromTableInBundle(@"LMDuplicateFileNotFoundViewController_viewWillAppear_descLabel_1", nil, [NSBundle bundleForClass:[self class]], @"")
+                                    : NSLocalizedStringFromTableInBundle(@"LMDuplicateFileNotFoundViewController_viewWillAppear_descLabel_2", nil, [NSBundle bundleForClass:[self class]], @"");
+    LMToolPageView *page = [[LMToolPageView alloc] initWithIcon:LMToolIconDuplicate title:title desc:nil];
+    [page addPrimaryButtonWithTitle:NSLocalizedStringFromTableInBundle(@"LMDuplicateFileNotFoundViewController_initView_button _1", nil, [NSBundle bundleForClass:[self class]], @"") target:self action:@selector(turnToSelectFileController)];
+    [page showInView:self.view];
 }
 
 - (void)turnToSelectFileController {

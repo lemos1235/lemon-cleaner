@@ -7,53 +7,28 @@
 //
 
 #import "LMNoSimilarPhotoResultViewController.h"
+#import <QMUICommon/LMToolPageView.h>
 #import <Masonry/Masonry.h>
 #import <QMUICommon/LMViewHelper.h>
 #import "LMPhotoCleanerWndController.h"
 
 @interface LMNoSimilarPhotoResultViewController ()
-@property (nonatomic,nonnull) NSButton *operateButton;
-@property (weak) IBOutlet NSTextField *descriptionTextField;
-
 @end
 
 @implementation LMNoSimilarPhotoResultViewController
 
-- (instancetype)init
-{
-    self = [super initWithNibName:NSStringFromClass(self.class) bundle:[NSBundle bundleForClass:self.class]];
-    if (self) {
-        //myBundle = [NSBundle bundleForClass:[self class]];
-    }
-    return self;
+- (void)loadView {
+    self.view = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 780, 482)];
 }
 
 - (void)viewDidLoad {
     [super viewDidLoad];
-
-    [self.descriptionTextField setStringValue:NSLocalizedStringFromTableInBundle(@"LMNoSimilarPhotoResultViewController_viewDidLoad_descriptionTextField_1", nil, [NSBundle bundleForClass:[self class]], @"")];
-    [self setTitleColorForTextField:self.descriptionTextField];
-    
-    self.operateButton = [LMViewHelper createNormalGreenButton:20 title:NSLocalizedStringFromTableInBundle(@"LMNoSimilarPhotoResultViewController_viewDidLoad_1553065843_2", nil, [NSBundle bundleForClass:[self class]], @"")];
-    [self.view addSubview:self.operateButton];
-    self.operateButton.target = self;
-    self.operateButton.action = @selector(actionFinish);
-    [self.operateButton mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.width.mas_equalTo(148);
-        make.height.mas_equalTo(48);
-        make.bottom.equalTo(self.view).offset(-77);
-        make.left.equalTo(self.view).offset(316);
-    }];
-    [self.operateButton setEnabled:YES]; 
-    
+    LMToolPageView *page = [[LMToolPageView alloc] initWithIcon:LMToolIconPhoto title:self.descriptionString desc:nil];
+    [page addPrimaryButtonWithTitle:NSLocalizedStringFromTableInBundle(@"LMNoSimilarPhotoResultViewController_viewDidLoad_1553065843_2", nil, [NSBundle bundleForClass:[self class]], @"") target:self action:@selector(actionFinish)];
+    [page showInView:self.view];
 }
 
-- (void)viewDidAppear{
-    [super viewDidAppear];
-    [self.descriptionTextField setStringValue:self.descriptionString];
-}
-
-- (IBAction)actionFinish {
+- (void)actionFinish {
     [self.view.window.windowController showAddView];
 }
 

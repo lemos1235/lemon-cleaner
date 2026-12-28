@@ -26,7 +26,7 @@
 }
 
 - (void)loadWindow {
-    CGRect frame = NSMakeRect(0, 0, 529, 300);
+    CGRect frame = NSMakeRect(0, 0, 529, 262);
     self.window = [[NSWindow alloc] initWithContentRect:frame
                                               styleMask:NSWindowStyleMaskTitled
                    | NSWindowStyleMaskClosable

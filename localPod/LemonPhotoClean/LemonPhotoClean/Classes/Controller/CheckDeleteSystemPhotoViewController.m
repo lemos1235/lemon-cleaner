@@ -16,7 +16,6 @@
 #import <QMCoreFunction/LanguageHelper.h>
 #import <QMUICommon/NSFontHelper.h>
 #import <QMCoreFunction/NSButton+Extension.h>
-#import <QMUICommon/GetFullAccessWndController.h>
 #import <QMCoreFunction/LMAuthorizationManager.h>
 #import <QMCoreFunction/NSImage+Extension.h>
 #import <QMUICommon/LMPermissionGuideWndController.h>
@@ -46,7 +45,6 @@ typedef enum{
 @property (atomic) NSInteger photoFloderSize;
 
 @property OperateButtonState operateButtonState;
-@property (strong,nonatomic) LMPermissionGuideWndController *permissionGuideWndController;
 
 @property LMBigLoadingView *loadingView;
 @property NSTextField *loadingText;
@@ -76,11 +74,6 @@ typedef enum{
 }
 
 -(void)setupViews{
-    [self.noUseButton setWantsLayer:YES];
-    self.noUseButton.layer.borderWidth = 1;
-    self.noUseButton.layer.borderColor = [NSColor colorWithHex:0xd4d4d4].CGColor;
-    self.noUseButton.layer.cornerRadius = 5;
-    
     [self.descTitleTextFileld mas_remakeConstraints:^(MASConstraintMaker *make) {
         make.centerX.equalTo(self.view);
         make.top.equalTo(self.needToCleanBySelf.mas_bottom).offset(5);
@@ -125,26 +118,21 @@ typedef enum{
     [self setupViews];
     [self initViewText];
     [self.noUseButton setTitle:NSLocalizedStringFromTableInBundle(@"CheckDeleteSystemPhotoViewController_initViewText_noUseButton_3", nil, [NSBundle bundleForClass:[self class]], @"")];
-    self.noUseButton.wantsLayer = true;
-    [self.noUseButton.layer setBorderWidth:0.5];
-    [self.noUseButton.layer setBorderColor:[NSColor colorWithHex:0x94979b].CGColor];
-    [self.noUseButton.layer setCornerRadius:3];
     self.operateButtonState = OpenPhotoAppState;
     if(!self.authorizedForCreateAlbum){
         self.operateButtonState = GetPermissionState;
         //如果没有权限，添加监听
         [[NSNotificationCenter defaultCenter]addObserver:self selector:@selector(receiveNotifactionAfterPermissionSetted) name:LM_NOTIFACTION_SCAN_SYSTEM_PHOTO object:nil];
-        [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(permissionGuideWindowWillClose) name:NSWindowWillCloseNotification object:nil];
     }
     self.operateButton = [LMViewHelper createNormalGreenButton:20 title:NSLocalizedStringFromTableInBundle(@"CheckDeleteSystemPhotoViewController_viewDidLoad_1553065843_1", nil, [NSBundle bundleForClass:[self class]], @"")];
     [self resetView];
     [self.view addSubview:self.operateButton];
     self.operateButton.target = self;
     [self.operateButton mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.width.mas_equalTo(148);
-        make.height.mas_equalTo(48);
+        make.width.mas_equalTo(180);
+        make.height.mas_equalTo(44);
         make.bottom.equalTo(self.view).offset(-69);
-        make.left.equalTo(self.view).offset(415);
+        make.left.equalTo(self.view.mas_centerX).offset(8);
     }];
     [self.operateButton setEnabled:YES];
    
@@ -376,36 +364,21 @@ typedef enum{
 }
 
 -(void)openPermissinGuideWindow: (NSButton *)sender{
-    CGPoint centerPoint = [self getCenterPoint];
-    if(!self.permissionGuideWndController){
-        NSString *imageName = @"automation_permission_guide_ch";
-        if([LanguageHelper getCurrentSystemLanguageType] == SystemLanguageTypeEnglish){
-            imageName = @"automation_permission_guide_en";
-        }
-        NSString *title = NSLocalizedStringFromTableInBundle(@"CheckDeleteSystemPhotoViewController_automation_permissionGuide_title", nil, [NSBundle bundleForClass:[self class]], @"");
-        NSString *descText = NSLocalizedStringFromTableInBundle(@"CheckDeleteSystemPhotoViewController_automation_permissionGuide_descText", nil, [NSBundle bundleForClass:[self class]], @"");
-        self.permissionGuideWndController = [[LMPermissionGuideWndController alloc] initWithParaentCenterPos:centerPoint title:title descText:descText image:[NSImage imageNamed:imageName withClass:self.class]];
-        self.permissionGuideWndController.settingButtonEvent = ^{
-             [LMAuthorizationManager openPrivacyAutomationPreference];
-        };
-        self.permissionGuideWndController.finishButtonEvent = ^{
-            [[NSNotificationCenter defaultCenter] postNotificationName:LM_NOTIFACTION_SCAN_SYSTEM_PHOTO object:nil];
-        };
-    }
-    [self.permissionGuideWndController loadWindow];
-    [[NSApplication sharedApplication] runModalForWindow:self.permissionGuideWndController.window];
-    
+    LMPermissionGuideWndController *guide = [[LMPermissionGuideWndController alloc] initWithTitle:[self guideText:@"title"]
+                                                                                             desc:[self guideText:@"descText"]
+                                                                                            steps:@[[self guideText:@"step1"], [self guideText:@"step2"], [self guideText:@"step3"]]];
+    guide.settingAction = ^{
+        [LMAuthorizationManager openPrivacyAutomationPreference];
+    };
+    guide.finishAction = ^{
+        [[NSNotificationCenter defaultCenter] postNotificationName:LM_NOTIFACTION_SCAN_SYSTEM_PHOTO object:nil];
+    };
+    [guide runModalCenteredOnWindow:self.view.window];
 }
 
--(void)permissionGuideWindowWillClose{
-    [[NSApplication sharedApplication]stopModal];
-}
-
--(CGPoint)getCenterPoint
-{
-    CGPoint origin = self.view.window.frame.origin;
-    CGSize size = self.view.window.frame.size;
-    return CGPointMake(origin.x + size.width / 2, origin.y + size.height / 2);
+- (NSString *)guideText:(NSString *)name {
+    NSString *key = [@"CheckDeleteSystemPhotoViewController_automation_permissionGuide_" stringByAppendingString:name];
+    return NSLocalizedStringFromTableInBundle(key, nil, [NSBundle bundleForClass:[self class]], nil);
 }
 
 - (NSString*)getDeletePictureSizeDescription:(NSInteger)fileSize{

@@ -10,8 +10,8 @@
 "取消" = "Cancel";
 "自动检测卸载残留" = "Detect linked files when uninstalling an application";
 "需要保持状态栏开启才能正常使用。开启后，当拖动应用到废纸篓卸载时，将提示强力\n清理残留文件。" = "Please add menu bar icon to make it work. If enabled, you will be prompted to clean \nleftovers when dragging an application to the trash to uninstall.";
-"关闭主面板" = "When click close icon";
-"最小化到程序坞（Dock栏），不退出程序" = "Get back to Dock and keep Lemon running";
+"关闭主面板" = "When closing the window";
+"最小化到程序坞（Dock栏），不退出程序" = "Minimize to Dock, keep running";
 "直接退出程序" = "Quit Lemon";
 "10.14系统后dock栏会默认保留近期使用的3款应用程序，" = "On macOS 10.14 or above, the system shows recent 3 applications in dock \nby default.";
 "更改设置" = "Change settings";
@@ -64,7 +64,6 @@
 "开机时启动状态栏" = "Show icons on menu bar on startup";
 "开机时状态栏将默认显示实时网速。" = "Display real time network on menu bar at startup.";
 "确定要关闭开机启动状态栏吗？" = "Are you sure to prevent the menu bar icon from opening on startup?";
-"关闭开机启动状态栏后，当前状态栏（包括网速显示）也将直接退出" = "If yes, the icon along with the network speed will quit immediately.";
 "取消" = "Cancel";
 "确定" = "Yes";
 "Lemon将会自动重启，重启后语言切换生效。" = "Lemon will restart to make the language change come into effect.";
@@ -107,7 +106,6 @@
 
 
 
-"10.15系统上，Lemon无权限访问废纸篓、桌面等文件夹，需要开启“完全磁盘访问权限”才能扫描并清理垃圾。" = "From mac OS 10.15, you have to grant permission \"Full Disk Access\" to clean trash or  desktop folders.";
 
 "删除文件到废纸篓时提醒" = "when move files to the trash";
 "废纸篓清理提醒" = "Notifications to empty the trash prompt";

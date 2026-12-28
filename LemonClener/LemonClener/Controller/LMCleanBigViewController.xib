@@ -504,7 +504,7 @@
                                                     <imageView horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="GlD-RU-JzF">
                                                         <rect key="frame" x="60" y="20" width="52" height="52"/>
                                                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                                        <imageCell key="cell" refusesFirstResponder="YES" alignment="left" imageScaling="proportionallyDown" image="bigfile" id="xJ3-nZ-6JU"/>
+                                                        <imageCell key="cell" refusesFirstResponder="YES" alignment="left" imageScaling="proportionallyDown" id="xJ3-nZ-6JU"/>
                                                     </imageView>
                                                     <textField verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="cVF-cJ-QzH">
                                                         <rect key="frame" x="120" y="49" width="165" height="17"/>
@@ -560,7 +560,6 @@
         </customView>
     </objects>
     <resources>
-        <image name="bigfile" width="52" height="52"/>
         <image name="experience_btn_normal" width="107" height="36"/>
         <image name="main_circle_bg" width="260" height="260"/>
         <image name="noResultImage" width="260" height="260"/>

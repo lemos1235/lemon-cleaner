@@ -134,8 +134,24 @@
 {
     [super setTextColor:textColor];
     
-    self.firstLayer.foregroundColor = textColor.CGColor;
-    self.secondLayer.foregroundColor = textColor.CGColor;
+    [self updateLayerTextColor];
+}
+
+- (void)viewDidChangeEffectiveAppearance
+{
+    [super viewDidChangeEffectiveAppearance];
+    
+    [self updateLayerTextColor];
+}
+
+// CGColor 不会随外观变化，需要按当前外观重新解析
+- (void)updateLayerTextColor
+{
+    [self.effectiveAppearance performAsCurrentDrawingAppearance:^{
+        CGColorRef color = self.textColor.CGColor;
+        self.firstLayer.foregroundColor = color;
+        self.secondLayer.foregroundColor = color;
+    }];
 }
 
 - (CGFloat)boundingWidthForAttributedString:(NSAttributedString *)attributedString

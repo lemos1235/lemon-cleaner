@@ -11,7 +11,7 @@
 #import "QMProgressView.h"
 #import "QMLargeOldManager.h"
 #import <QMUICommon/NSFontHelper.h>
-#import <QMUICommon/LMRectangleButton.h>
+#import <QMUICommon/LMToolPageView.h>
 #import "NSColor+Extension.h"
 #import "NSString+Extension.h"
 #import "NSFont+Extension.h"
@@ -19,10 +19,9 @@
 
 @interface LMRemoveViewController ()<BigFileWndEvent>
 
-@property (weak) IBOutlet NSTextField *titleLabel;
-@property (weak) IBOutlet QMProgressView *scanProgressView;
-@property (weak) IBOutlet NSTextField *doneTitleTextView;
-@property (weak) IBOutlet LMRectangleButton *doneBtn;
+@property (nonatomic, strong) LMToolPageView *cleaningView;
+@property (nonatomic, strong) LMToolPageView *doneView;
+@property (nonatomic, strong) QMProgressView *scanProgressView;
 
 @end
 
@@ -31,50 +30,25 @@
     UInt64 _removedSize;
 }
 
-- (instancetype)init
-{
-    self = [super initWithNibName:NSStringFromClass(self.class) bundle:[NSBundle bundleForClass:self.class]];
-    if (self) {
-        
-    }
-    return self;
+- (void)loadView {
+    self.view = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 780, 482)];
 }
 
 - (void)viewDidLoad {
     [super viewDidLoad];
-    // Do view setup here.
-    [_titleLabel setStringValue:NSLocalizedStringFromTableInBundle(@"LMRemoveViewController_viewDidLoad_titleLabel_1", nil, [NSBundle bundleForClass:[self class]], @"")];
-    [self setTitleColorForTextField:_titleLabel];
-    [_doneTitleTextView setStringValue:NSLocalizedStringFromTableInBundle(@"LMRemoveViewController_viewDidLoad_doneTitleTextView_1", nil, [NSBundle bundleForClass:[self class]], @"")];
-    [self setTitleColorForTextField:_doneTitleTextView];
-    [removedDescText setStringValue:NSLocalizedStringFromTableInBundle(@"LMRemoveViewController_viewDidLoad_removedDescText_2", nil, [NSBundle bundleForClass:[self class]], @"")];
-    [_doneBtn setTitle:NSLocalizedStringFromTableInBundle(@"LMRemoveViewController_viewDidLoad_doneBtn_3", nil, [NSBundle bundleForClass:[self class]], @"")];
-    
-    [self initView];
-    [self initData];
-}
 
+    self.cleaningView = [[LMToolPageView alloc] initWithIcon:LMToolIconBigFile
+                                                       title:NSLocalizedStringFromTableInBundle(@"LMRemoveViewController_viewDidLoad_titleLabel_1", nil, [NSBundle bundleForClass:[self class]], @"")
+                                                        desc:nil];
+    self.scanProgressView = [self.cleaningView addProgressView];
 
-- (void)initData {
-}
+    self.doneView = [[LMToolPageView alloc] initWithIcon:LMToolIconDone
+                                                   title:NSLocalizedStringFromTableInBundle(@"LMRemoveViewController_viewDidLoad_doneTitleTextView_1", nil, [NSBundle bundleForClass:[self class]], @"")
+                                                    desc:nil];
+    [self.doneView addPrimaryButtonWithTitle:NSLocalizedStringFromTableInBundle(@"LMRemoveViewController_viewDidLoad_doneBtn_3", nil, [NSBundle bundleForClass:[self class]], @"") target:self action:@selector(doneAction:)];
 
-- (void)initView {
-    [self setProgressViewStyle];
-    [self.view addSubview:doneView];
-    
-    [pathText setFont:[NSFontHelper getLightSystemFont:12]];
-    [removedDescText setFont:[NSFontHelper getLightSystemFont:14]];
-    [removedDescText setTextColor:[NSColor colorWithHex:0x94979b]];
-}
-
--(void)setProgressViewStyle{
-    self.scanProgressView.backColor = [NSColor colorWithSRGBRed:230/255.0 green:236/255.0 blue:241/255.0 alpha:1.0];
-    self.scanProgressView.fillColor = [NSColor colorWithSRGBRed:123/255.0 green:207/255.0 blue:140/255.0 alpha:1.0];
-    self.scanProgressView.borderColor = [NSColor clearColor];
-    self.scanProgressView.minValue = 0.0;
-    self.scanProgressView.maxValue = 1.0;
-    self.scanProgressView.value = 0.0;
-    [self.scanProgressView setWantsLayer:YES];
+    [self.cleaningView showInView:self.view];
+    [self.doneView showInView:self.view];
 }
 
 - (void)showCleaningView {
@@ -84,31 +58,31 @@
     if ([array count] == 0)
         return;
     
-//    [cleaningView setHidden:NO];
-//    [doneView setHidden:YES];
+//    [self.cleaningView setHidden:NO];
+//    [self.doneView setHidden:YES];
     //直接显示完成页面。
-    [cleaningView setHidden:YES];
-    [doneView setHidden:NO];
+    [self.cleaningView setHidden:YES];
+    [self.doneView setHidden:NO];
     
     BOOL toTrash = [LMAuthorizationManager checkAuthorizationForFinder];
     [self startRemoveResult:toTrash];
 }
 
 -(void)showDoneView {
-    [cleaningView setHidden:YES];
-    [doneView setHidden:NO];
+    [self.cleaningView setHidden:YES];
+    [self.doneView setHidden:NO];
     NSString * removedSizeStr = [NSString stringFromDiskSize:_removedSize];
     
     NSString *sizeString = [NSString stringWithFormat:NSLocalizedStringFromTableInBundle(@"LMRemoveViewController_viewDidLoad_removedDescText_2", nil, [NSBundle bundleForClass:[self class]], @""), removedSizeStr];
     NSMutableAttributedString *attrString = [[NSMutableAttributedString alloc] initWithString:sizeString];
-    [attrString addAttribute:NSForegroundColorAttributeName value:[NSColor colorWithHex:0x04D999] range:NSMakeRange(0, removedSizeStr.length)];
+    [attrString addAttribute:NSForegroundColorAttributeName value:[NSColor colorWithHex:0x10B27C] range:NSMakeRange(0, removedSizeStr.length)];
     
     //段落样式
     NSMutableParagraphStyle *paragraph = [[NSMutableParagraphStyle alloc]init];
     //对齐方式
     paragraph.alignment = NSTextAlignmentCenter;
     [attrString addAttribute:NSParagraphStyleAttributeName value:paragraph range:NSMakeRange(0, sizeString.length)];
-    [removedDescText setAttributedStringValue:attrString];
+    [self.doneView.descLabel setAttributedStringValue:attrString];
 }
 
 - (void)startRemoveResult:(BOOL)toTrash
@@ -130,7 +104,7 @@
             if(strongSelf) {
                 if (value >= strongSelf.scanProgressView.value) {
                     strongSelf.scanProgressView.value = value;
-                    strongSelf->pathText.stringValue = path;
+                    strongSelf.cleaningView.descLabel.stringValue = path;
                     NSLog(@"clean file:%@, progress:%f", path, value);
                 }
             }
@@ -152,7 +126,7 @@
 #pragma mark-
 #pragma mark user action
 
-- (IBAction)doneAction:(id)sender {
+- (void)doneAction:(id)sender {
     [self.view.window.windowController showMainView];
 }
 

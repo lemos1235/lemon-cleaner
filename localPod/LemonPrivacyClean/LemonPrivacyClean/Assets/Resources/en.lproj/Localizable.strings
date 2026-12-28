@@ -11,7 +11,7 @@
 "PrivacyCleanResultViewController_setupViews_cleanTitleLabel_1" = "Cleanup complete";
 "PrivacyCleanResultViewController_setupViews_cleanSubTitleLabel_2" = " The items have been moved to trash";
 "PrivacyCleanResultViewController_setupViews_cleanButton _3" = "Back";
-"PrivacyCleanResultViewController_viewWillAppear_NSString_1" = "%@ tracks have been cleand";
+"PrivacyCleanResultViewController_viewWillAppear_NSString_1" = "%@ tracks have been cleaned";
 "PrivacyCleanResultViewController_viewWillAppear_cleanSubTitleLabel_2" = "You have successfully washed browser tracks";
 "PrivacyStartViewController_setupViews_titleView_1" = "Privacy clean";
 "PrivacyStartViewController_setupViews_subTitleView_2" = "Wash browser tracks and private information stored";

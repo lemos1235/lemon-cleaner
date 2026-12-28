@@ -7,6 +7,7 @@
 //
 
 #import "ToolCellView.h"
+#import <QMUICommon/LMToolIcon.h>
 #import <QMUICommon/NSFontHelper.h>
 #import <Masonry/Masonry.h>
 #import <QMCoreFunction/LanguageHelper.h>
@@ -46,8 +47,7 @@
 }
 
 -(void)setCellWithToolModel:(ToolModel *)toolModel {
-    NSBundle *mainBundle = [NSBundle mainBundle];
-    self.imageView.image = [mainBundle imageForResource:toolModel.toolPicName];
+    self.imageView.image = [LMToolIcon imageWithToolClassName:toolModel.className size:36];
     self.textField.stringValue = toolModel.toolName;
     self.toolDesc.stringValue = toolModel.toolDesc;
 }

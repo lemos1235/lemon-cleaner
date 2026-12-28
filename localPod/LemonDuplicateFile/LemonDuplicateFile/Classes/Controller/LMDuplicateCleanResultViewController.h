@@ -13,8 +13,5 @@
 
 @property(assign) double cleanSize;
 
-@property(strong, nonatomic) NSImageView *imageView;
-@property(strong, nonatomic) NSTextField *cleanTitleLabel;
-@property(strong, nonatomic) NSTextField *cleanSubTitleLabel;
 
 @end

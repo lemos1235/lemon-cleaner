@@ -2,58 +2,28 @@
 //  LMPermissionGuideWndController.h
 //  QMUICommon
 //
-//  
 //  Copyright © 2019 Tencent. All rights reserved.
 //
 
 #import <Cocoa/Cocoa.h>
 
-NS_ASSUME_NONNULL_BEGIN
-
-typedef enum{
-    LMPermissionForAccessPhoto,  //访问相册的权限
-    LMPermissionForCreateAlbum,  //自动化权限，用户创建相册
-}LMPermissionType;
-
-/**
- 按钮为“前往设置”状态时的点击事件
- */
-typedef void(^SettingButtonEvent)(void);
-/**
- 按钮为“完成”状态时的点击事件
- */
-typedef void(^FinishButtonEvent)(void);    //(1)
-
-/**
- 权限引导设置窗口
- 
- 目前用于相册访问权限、自动化权限
- 
- 创建时需要设置提示的标题、副标题、图片以及按钮为“前往设置”状态下的的点击事件
- 
- 注意：创建完成后需要调用loadWindow方法！
- 
- 如果有需要可以设置按钮为“完成”时的点击事件
- */
+/// 权限引导窗口：说明用途并列出操作步骤，“前往设置”打开系统设置
 @interface LMPermissionGuideWndController : NSWindowController
 
-@property NSString *tipsTitle;   //提示标题
-@property NSString *descText; //提示副标题
-@property NSImage *image;  //显示的图片
-@property(nonatomic) NSString *settingButtonTitle;
-@property(nonatomic) NSString *cancelButtonTitle;
-@property SettingButtonEvent settingButtonEvent;
-@property FinishButtonEvent finishButtonEvent;
-@property FinishButtonEvent cancelButtonEvent;
-@property(nonatomic) NSString *confirmTitle; //授权后的确认按钮
-@property BOOL needCheckMonitorFullDiskAuthorizationStatus;
+/// 点击“前往设置”时执行
+@property (nonatomic, copy) void (^settingAction)(void);
+/// 点击“完成”时执行
+@property (nonatomic, copy) void (^finishAction)(void);
+/// 是否已授权。没有设置时，点击过“前往设置”就显示“完成”
+@property (nonatomic, copy) BOOL (^isGranted)(void);
 
--(id)initWithParaentCenterPos:(CGPoint)centerPos title:(NSString *)title descText:(NSString *) desc image:(NSImage *) image;
+- (instancetype)initWithTitle:(NSString *)title desc:(NSString *)desc steps:(NSArray<NSString *> *)steps;
 
--(void)closeWindow;
--(void)loadWindow;
+/// 在 window 中间以模态方式显示，关闭后返回
+- (void)runModalCenteredOnWindow:(NSWindow *)window;
 
--(id)initWithParaentCenterPos:(CGPoint)centerPos title:(NSString *)title descText:(NSString *) desc image:(NSImage *) image guideImageViewHeight: (NSInteger) height;
+/// 显示“完全磁盘访问权限”的引导
++ (void)showFullDiskAccessGuideCenteredOnWindow:(NSWindow *)window;
++ (void)closeFullDiskAccessGuide;
+
 @end
-
-NS_ASSUME_NONNULL_END

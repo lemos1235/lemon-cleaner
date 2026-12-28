@@ -13,7 +13,6 @@
 #import "PrivacyDataManager.h"
 #import <QMUICommon/LMCheckboxButton.h>
 #import <QMUICommon/NSFontHelper.h>
-#import <QMUICommon/GetFullDiskPopViewController.h>
 #import <QMUICommon/LMAppThemeHelper.h>
 
 @interface PrivacyAppTableCellView () <NSGestureRecognizerDelegate>

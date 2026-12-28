@@ -7,6 +7,7 @@
 //
 
 #import "LMDuplicateScanViewController.h"
+#import <QMUICommon/LMToolPageView.h>
 #import "LMDuplicateWindowController.h"
 #import <Masonry/Masonry.h>
 #import "QMDuplicateFiles.h"
@@ -36,9 +37,7 @@
 }
 
 @property(strong, nonatomic) QMProgressView *scanProgressView;
-@property(strong, nonatomic) NSImageView *scanProgressCircleView;
 @property(strong, nonatomic) NSTextField *scanProgressTextField;
-@property(strong, nonatomic) NSTextField *scanProgressDotTextField;
 
 
 @end
@@ -48,8 +47,7 @@
 
 - (void)viewDidLoad {
     [super viewDidLoad];
-    [self setProgressViews];
-    [self setupTextViews];
+    [self setupViews];
     [self startScan];
     scanStartTime = CFAbsoluteTimeGetCurrent();
 }
@@ -59,83 +57,15 @@
     self.view = view;
 }
 
-- (void)setupTextViews {
-    NSTextField *titleLabel = [LMViewHelper createNormalLabel:32 fontColor:[LMAppThemeHelper getTitleColor]];
-    [self.view addSubview:titleLabel];
-    titleLabel.stringValue = NSLocalizedStringFromTableInBundle(@"LMDuplicateScanViewController_setupTextViews_titleLabel_1", nil, [NSBundle bundleForClass:[self class]], @"");
-
-    NSTextField *progressLabel = [LMViewHelper createNormalLabel:12 fontColor:[NSColor colorWithHex:0x94979B]];
-    self.scanProgressTextField = progressLabel;
-    [self.view addSubview:progressLabel];
-    progressLabel.font = [NSFontHelper getLightSystemFont:12];
-    progressLabel.lineBreakMode = NSLineBreakByTruncatingMiddle;
-
-    NSTextField *progressDotSuffixLabel = [LMViewHelper createNormalLabel:12 fontColor:[NSColor colorWithHex:0x94979B]];
-    self.scanProgressDotTextField = progressDotSuffixLabel;
-    [self.view addSubview:progressDotSuffixLabel];
-    progressDotSuffixLabel.font = [NSFontHelper getLightSystemFont:12];
-    
-    LMBorderButton *cancelButton = [[LMBorderButton alloc] init];
-
-    [self.view addSubview:cancelButton];
-    cancelButton.title = NSLocalizedStringFromTableInBundle(@"LMDuplicateScanViewController_setupTextViews_cancelButton_2", nil, [NSBundle bundleForClass:[self class]], @"");
-    cancelButton.target = self;
-    cancelButton.action = @selector(cancelButtonClick);
-    cancelButton.font = [NSFont systemFontOfSize:12];
-
-    [titleLabel mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.centerX.equalTo(self.view);
-        make.bottom.equalTo(self.view).offset(-128);
-    }];
-
-    [progressLabel mas_remakeConstraints:^(MASConstraintMaker *make) {
-        make.bottom.equalTo(self.view).offset(-96);
-        make.centerX.equalTo(self.view);
-        make.width.lessThanOrEqualTo(@380);
-    }];
-    
-    [progressDotSuffixLabel mas_remakeConstraints:^(MASConstraintMaker *make) {
-        make.centerY.equalTo(progressLabel);
-        make.left.equalTo(progressLabel.mas_right);
-    }];
-
-    [cancelButton mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.width.equalTo(@60);
-        make.height.equalTo(@24);
-        make.centerY.equalTo(titleLabel).offset(2);
-        make.left.equalTo(titleLabel.mas_right).offset(16);
-    }];
+- (void)setupViews {
+    LMToolPageView *page = [[LMToolPageView alloc] initWithIcon:LMToolIconDuplicate
+                                                          title:NSLocalizedStringFromTableInBundle(@"LMDuplicateScanViewController_setupTextViews_titleLabel_1", nil, [NSBundle bundleForClass:[self class]], @"")
+                                                           desc:nil];
+    self.scanProgressTextField = page.descLabel;
+    self.scanProgressView = [page addProgressView];
+    [page addSecondaryButtonWithTitle:NSLocalizedStringFromTableInBundle(@"LMDuplicateScanViewController_setupTextViews_cancelButton_2", nil, [NSBundle bundleForClass:[self class]], @"") target:self action:@selector(cancelButtonClick)];
+    [page showInView:self.view];
 }
-
-- (void)setProgressViews {
-
-    self.scanProgressCircleView = [[NSImageView alloc] init];
-    [self.view addSubview:self.scanProgressCircleView];
-    NSImage *processImage = [NSImage imageNamed:@"duplicate_main" withClass:self.class];
-    self.scanProgressCircleView.image = processImage;
-
-    self.scanProgressView = [[QMProgressView alloc] initWithFrame:NSMakeRect(61, 192, 300, 5)];
-    [self.view addSubview:self.scanProgressView];
-    self.scanProgressView.minValue = 0.0;
-    self.scanProgressView.maxValue = 1.0;
-    self.scanProgressView.value = 0.0;
-    [self.scanProgressView setWantsLayer:YES];
-
-
-    [self.scanProgressCircleView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.width.height.mas_equalTo(180);
-        make.centerX.equalTo(self.view);
-        make.bottom.equalTo(self.view).offset(-200);
-    }];
-
-    [self.scanProgressView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.width.mas_equalTo(300);
-        make.height.mas_equalTo(5);
-        make.centerX.equalTo(self.view);
-        make.bottom.equalTo(self.view).offset(-77);
-    }];
-}
-
 
 - (void)startScan {
     _duplicateFilesScan = [[QMDuplicateFiles alloc] init];
@@ -169,27 +99,8 @@
 
         if (path) {
             
-            NSString *tempPath = path;
-            NSString *tempPathSuffix = nil;
-            //含有 "正在比对中"时, 保证只有扫描后面的三个点...动 
-            if([path containsString:NSLocalizedStringFromTableInBundle(@"LMDuplicateScanViewController_progressRate_1553072147_1", nil, [NSBundle bundleForClass:[self class]], @"")]){
-                
-                if([path containsString:@"..."]){
-                    tempPath = [path stringByReplacingOccurrencesOfString:@"..." withString:@""];
-                    tempPathSuffix = @"...";
-                }else if ([path containsString:@".."]){
-                    tempPath = [path stringByReplacingOccurrencesOfString:@".." withString:@""];
-                    tempPathSuffix = @"..";
-                }else {
-                    tempPath = [path substringToIndex:path.length -1];
-                    tempPathSuffix = @".";
-                }
-                self.scanProgressDotTextField.stringValue = tempPathSuffix;
-            }else{
-                self.scanProgressDotTextField.stringValue = @"";
-            }
-            if ([tempPath isKindOfClass:NSString.class] && tempPath.length > 0) {
-                self.scanProgressTextField.stringValue = tempPath;
+            if ([path isKindOfClass:NSString.class] && path.length > 0) {
+                self.scanProgressTextField.stringValue = path;
             }
         }
     

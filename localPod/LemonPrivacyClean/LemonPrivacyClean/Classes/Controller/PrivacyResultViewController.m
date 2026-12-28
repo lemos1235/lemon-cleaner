@@ -7,6 +7,8 @@
 //
 
 #import "PrivacyResultViewController.h"
+#import <QMUICommon/LMToolIcon.h>
+#import <QMUICommon/LMPermissionGuideWndController.h>
 #import "ResultTableRowView.h"
 #import "PrivacyAppTableCellView.h"
 #import "PrivacyCategoryTableCellView.h"
@@ -22,8 +24,6 @@
 #import <QMUICommon/MMScroller.h>
 #import <QMUICommon/MMScroller.h>
 
-#import <QMUICommon/GetFullDiskPopViewController.h>
-#import <QMUICommon/GetFullAccessWndController.h>
 #import <QMCoreFunction/QMFullDiskAccessManager.h>
 #import <QMUICommon/MMScrollView.h>
 
@@ -35,7 +35,6 @@
     NSButton *_cleanButton;
 }
 
-@property (strong, nonatomic) GetFullAccessWndController *getFullAccessWndController;
 @property BOOL        hasFullDiskAccessAuthority; //是否有完全磁盘访问权限(10.14(不含)系统下默认有).
 
 @property(readwrite, strong, nonatomic) NSString *testString;
@@ -149,7 +148,7 @@
 - (void)setupTitleView {
 
     NSImageView *imageView = [LMViewHelper createNormalImageView];
-    imageView.image = [NSImage imageNamed:@"privacy_clean" withClass:self.class];
+    imageView.image = [LMToolIcon imageWithKind:LMToolIconPrivacy size:56];
     imageView.imageScaling = NSImageScaleProportionallyUpOrDown;
     [self.view addSubview:imageView];
 
@@ -166,8 +165,8 @@
     cleanButton.action = @selector(clickCleanButton);
 
     [imageView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.width.height.mas_equalTo(72);
-        make.top.equalTo(self.view).offset(48);
+        make.width.height.mas_equalTo(56);
+        make.top.equalTo(self.view).offset(52);
         make.left.equalTo(self.view).offset(40);
     }];
 
@@ -178,8 +177,8 @@
 
     [cleanButton mas_makeConstraints:^(MASConstraintMaker *make) {
         make.right.equalTo(self.view).offset(-40);
-        make.width.mas_equalTo(148);
-        make.height.mas_equalTo(48);
+        make.width.mas_equalTo(132);
+        make.height.mas_equalTo(40);
         make.centerY.equalTo(imageView);
     }];
 
@@ -601,30 +600,7 @@
 
 -(void)openFullDiskAccessSettingGuidePage
 {
-    if (!self.getFullAccessWndController) {
-        self.getFullAccessWndController = [GetFullAccessWndController shareInstance];
-        [self.getFullAccessWndController setParaentCenterPos:[self getCenterPoint] suceessSeting:nil];
-    }
-    
-    [self.getFullAccessWndController.window makeKeyAndOrderFront:nil];
+    [LMPermissionGuideWndController showFullDiskAccessGuideCenteredOnWindow:self.view.window];
 }
 
--(CGPoint)getCenterPoint
-{
-    CGPoint origin = self.view.window.frame.origin;
-    CGSize size = self.view.window.frame.size;
-    return CGPointMake(origin.x + size.width / 2, origin.y + size.height / 2);
-}
-
-
--(void)hostWindowWillClose
-{
-    // 关闭隐私清理模块窗口时, 顺带关闭 提示获取权限的弹窗,(防止出现多个提示弹窗)
-    if (self.getFullAccessWndController) {
-        [self.getFullAccessWndController closeWindow];
-        self.getFullAccessWndController = nil;
-    }
-}
 @end
-
-

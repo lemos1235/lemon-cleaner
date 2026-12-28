@@ -7,6 +7,7 @@
 //
 
 #import "PrivacyWindowController.h"
+#import <QMUICommon/LMPermissionGuideWndController.h>
 #import "PrivacyResultViewController.h"
 #import "PrivacyScanViewController.h"
 #import "PrivacyCleanResultViewController.h"
@@ -116,11 +117,7 @@
 
 - (void)windowWillClose:(NSNotification *)notification {
     NSLog(@"window windowWillClose ....");
-    if(self.contentViewController && [self.contentViewController isKindOfClass:PrivacyResultViewController.class]){
-        PrivacyResultViewController *resultController = (PrivacyResultViewController *) self.contentViewController;
-        [resultController hostWindowWillClose];
-    }
-    
+    [LMPermissionGuideWndController closeFullDiskAccessGuide];
     [self clearViewController];
 
     if(self.delegate){

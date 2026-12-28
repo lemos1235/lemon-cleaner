@@ -7,6 +7,7 @@
 //
 
 #import "RunningAppPopViewController.h"
+#import <QMUICommon/LMToolIcon.h>
 #import <QMUICommon/LMViewHelper.h>
 #import <Masonry/Masonry.h>
 #import "BrowserAppTableCellView.h"
@@ -50,7 +51,8 @@
 
 //    view.wantsLayer = YES;
 //    view.layer.backgroundColor = [NSColor whiteColor].CGColor;
-    view.layer.cornerRadius = 5;
+    view.wantsLayer = YES;
+    view.layer.cornerRadius = 12;
     view.layer.masksToBounds = YES;
     self.view = view;
     [self viewDidLoad];
@@ -94,7 +96,7 @@
 
     NSImageView *alertImageView = [[NSImageView alloc] init];
     [self.view addSubview:alertImageView];
-    alertImageView.image = [NSImage imageNamed:@"alert" withClass:self.class];
+    alertImageView.image = [LMToolIcon imageWithKind:LMToolIconWarning size:44];
     alertImageView.imageScaling = NSImageScaleProportionallyUpOrDown;
 
     NSTextField *runningAppsLabel = [LMViewHelper createNormalLabel:16 fontColor:[LMAppThemeHelper getTitleColor]];
@@ -113,8 +115,6 @@
 
     NSButton *killAllButton = [LMViewHelper createSmallGreenButton:12 title:NSLocalizedStringFromTableInBundle(@"RunningAppPopViewController_setupViews_killAllButton _1", nil, [NSBundle bundleForClass:[self class]], @"")];
     [self.view addSubview:killAllButton];
-    killAllButton.wantsLayer = YES;
-    killAllButton.layer.cornerRadius = 2;
     killAllButton.target = self;
     killAllButton.action = @selector(killAllAppsButtonClick);
 
@@ -143,37 +143,34 @@
     [tableView sizeLastColumnToFit];
 
     [alertImageView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.top.equalTo(self.view).offset(34);
-        make.left.equalTo(self.view).offset(23);
-        make.width.mas_equalTo(40);
-        make.height.mas_equalTo(40);
+        make.top.left.equalTo(self.view).offset(24);
+        make.width.height.mas_equalTo(44);
     }];
 
     [runningAppsLabel mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.left.equalTo(alertImageView.mas_right).offset(23);
+        make.left.equalTo(alertImageView.mas_right).offset(16);
+        make.right.equalTo(self.view).offset(-24);
         make.centerY.equalTo(alertImageView);
     }];
 
     [killAllButton mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.width.mas_equalTo(60);
-        make.height.mas_equalTo(24);
-        make.right.equalTo(self.view).offset(-20);
-        make.bottom.equalTo(self.view).offset(-10);
+        make.width.mas_equalTo(92);
+        make.height.mas_equalTo(30);
+        make.right.bottom.equalTo(self.view).offset(-24);
     }];
 
     [cancelButton mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.width.mas_equalTo(60);
-        make.height.mas_equalTo(24);
+        make.width.height.equalTo(killAllButton);
         make.right.equalTo(killAllButton.mas_left).offset(-10);
         make.centerY.equalTo(killAllButton);
     }];
 
 
     [container mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.left.mas_equalTo(self.view).offset(25);
-        make.right.mas_equalTo(self.view).offset(-30);
-        make.top.mas_equalTo(self.view).offset(102);
-        make.bottom.mas_equalTo(self.view).offset(-50);
+        make.left.mas_equalTo(self.view).offset(24);
+        make.right.mas_equalTo(self.view).offset(-24);
+        make.top.mas_equalTo(alertImageView.mas_bottom).offset(16);
+        make.bottom.mas_equalTo(killAllButton.mas_top).offset(-16);
     }];
 
     // 这里可以改变 container 的大小, 进一步改变 self.view 的大小
@@ -236,10 +233,10 @@
     if (runningNum > 0) {
 
         NSMutableParagraphStyle *paragraph = [[NSMutableParagraphStyle alloc]init];
-        paragraph.lineSpacing = 6.0;
+        paragraph.lineSpacing = 3.0;
         NSDictionary *normalAttributes = @{
                                            NSForegroundColorAttributeName:[LMAppThemeHelper getTitleColor],
-                                           NSFontAttributeName: [NSFontHelper getRegularSystemFont:16],
+                                           NSFontAttributeName: [NSFontHelper getMediumSystemFont:15],
                                            NSParagraphStyleAttributeName: paragraph
                                            };
         NSString *showString = [NSString stringWithFormat:NSLocalizedStringFromTableInBundle(@"RunningAppPopViewController_updateLabel_NSString_1", nil, [NSBundle bundleForClass:[self class]], @""), runningNum];

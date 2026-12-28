@@ -7,6 +7,7 @@
 //
 
 #import "LMSimilarPhotoResultViewContoller.h"
+#import <QMUICommon/LMToolIcon.h>
 #import "LMPhotoCollectionViewLayout.h"
 #import "LMPhotoViewItem.h"
 #import "LMPhotoItem.h"
@@ -42,7 +43,7 @@
 @property NSInteger selectPhotoTotalNummber;
 @property NSInteger totalNumber;
 
-@property (weak) LMGradientTitleButton *selectBtn;
+@property (weak) IBOutlet NSImageView *headerIconView;
 
 @end
 
@@ -60,6 +61,7 @@
 
 - (void)viewDidLoad {
     [super viewDidLoad];
+    self.headerIconView.image = [LMToolIcon imageWithKind:LMToolIconPhoto size:56];
     
     [_cancelButton setTitle:NSLocalizedStringFromTableInBundle(@"LMSimilarPhotoResultViewContoller_viewDidLoad_cancelButton_1", nil, [NSBundle bundleForClass:[self class]], @"") withColor:[NSColor colorWithHex:0x94979b]];
 //    _cancelButton b
@@ -69,10 +71,10 @@
     self.operateButton.action = @selector(actionClean);
     __weak LMSimilarPhotoResultViewContoller *weakSelf = self;
     [self.operateButton mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.width.mas_equalTo(148);
-        make.height.mas_equalTo(48);
-        make.bottom.equalTo(weakSelf.view).offset(-394);
-        make.left.equalTo(weakSelf.view).offset(592);
+        make.width.mas_equalTo(132);
+        make.height.mas_equalTo(40);
+        make.centerY.equalTo(weakSelf.headerIconView);
+        make.right.equalTo(weakSelf.view).offset(-40);
     }];
     [self.operateButton setEnabled:YES];
     

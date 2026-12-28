@@ -5,24 +5,10 @@
   
   Copyright © 2019 Tencent. All rights reserved.
 */
-"GetFullDiskPopViewController_viewWillAppear_settingBtn_1" = "完成";
-"GetFullDiskPopViewController_viewWillAppear_settingBtn_2" = "前往设置";
-"GetFullDiskPopViewController_currentApplicationChnage_settingBtn_1" = "完成";
-"GetFullDiskPopViewController_currentApplicationChnage_settingBtn_2" = "前往设置";
-"GetFullDiskPopViewController_setupViews_titleLabel_1" = "Lemon不会上传你的文件信息，请放心使用";
-"GetFullDiskPopViewController_setupViews_descLabel_2" = "步骤：【解锁】——【添加】——【应用程序】——【Tencent Lemon】";
-"GetFullDiskPopViewController_setupViews_descLabel_2_lite" = "步骤：【解锁】——【添加】——【应用程序】——【Tencent Lemon Lite】";
-"GetFullDiskPopViewController_setupViews_preScan_titleLabel_1" = "建议macOS 14.0及以上开启【完全磁盘访问权限】，提升用户体验";
-"GetFullDiskPopViewController_setupViews_preScan_descLabel_2" = "步骤：【隐私与安全性】——【完全磁盘访问权限】——【添加】——【Tencent Lemon】";
-"GetFullDiskPopViewController_setupViews_preScan_descLabel_2_lite" = "步骤：【隐私与安全性】——【完全磁盘访问权限】——【添加】——【Tencent Lemon Lite】";
-"GetFullDiskPremission_Title_10_15" = "10.15系统上，Lemon无权限访问废纸篓、桌面等文件夹，需要开启“完全磁盘访问权限”才能扫描并清理垃圾。";
 "GetFullDiskPremission_Button_OK_10_15" = "前往授权";
 "GetFullDiskPremission_Button_Cancel_10_15" = "取消";
 "GetFilesAndFolders_Title_10_15" = "10.15系统版本，Lemon无权限访问桌面、文稿、下载文件夹，需要开启“文件及文件夹”权限。";
 
-"GetFullDiskPopViewController_setupViews_setupBtn _3" = "前往设置";
-"GetFullDiskPopViewController_setupViews_setupBtn_4" = "完成";
-"GetFullDiskPopViewController_setupViews_cancelButton_5" = "取消";
 
 "LMPermissionGuideViewController_setupViews_okBtn_get_permission" = "前往设置";
 "LMPermissionGuideViewController_setupViews_okBtn_finish" = "确定";
@@ -45,7 +31,10 @@
 "PathSelectViewController_addFolder_button_continue_tips" = "继续添加";
 "PathSelectViewController_add_system_photo" = "查找系统照片";
 
-
-"GetFullDiskPopViewController_setupViews_titleLabel_monitor" = "在 macOS 11.4 或以上版本，腾讯柠檬清理需要获取全盘读取权限才可清理软件卸载后的残余文件。";
-
-"GetFullDiskPopViewController_setupViews_descLabel_monitor" = "步骤：【解锁】——【添加】——【应用程序】——开启【Tencent Lemon】和【Tencent Lemon Monitor】";
+"FullDiskAccess_alert_title" = "需要“完全磁盘访问权限”";
+"FullDiskAccess_alert_desc" = "没有这项权限，Lemon 无法扫描废纸篓、邮件附件等受保护的位置。";
+"FullDiskAccess_guide_title" = "开启“完全磁盘访问权限”";
+"FullDiskAccess_guide_desc" = "用于扫描废纸篓、邮件附件等受保护的位置，Lemon 不会上传你的文件信息。";
+"FullDiskAccess_guide_step1" = "点击“前往设置”，打开“隐私与安全性 › 完全磁盘访问权限”";
+"FullDiskAccess_guide_step2" = "打开“Tencent Lemon”右侧的开关；列表里没有时，点“+”从“应用程序”中添加";
+"FullDiskAccess_guide_step3" = "按系统提示退出并重新打开 Lemon，权限即可生效";

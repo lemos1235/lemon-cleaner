@@ -46,9 +46,9 @@
 "SimilatorPhotosPreviewView_addConfirmButton_1553065843_1" = "确定";
 "SimilatorPhotosPreviewView_addCancelButton_cancelButton_1" = "取消";
 "SimilatorPhotosPreviewView_descriptionView_description _1" = "共 %lu 张相似照片，已选择 %d 张";
-"LMPhotoCleanFinishedViewController_viewDidLoad_descriptionTextField_1" = "清理完成，照片已经移到废纸篓";
+"LMPhotoCleanFinishedViewController_viewDidLoad_title" = "清理完成";
 "LMPhotoCleanFinishedViewController_viewDidLoad_1553065843_2" = "完成";
-"LMPhotoCleanFinishedViewController_viewDidLoad_description _3" = "清理完成，%ld张照片已经移到废纸篓";
+"LMPhotoCleanFinishedViewController_viewDidLoad_description _3" = "%ld 张照片已移到废纸篓";
 "ImageGroupCompare_setSectionHeader_1553065843_1" = "yyyy年MM月dd日";
 "LMScanViewController_initViewText_cancelBtn_1" = "取消";
 "LMFloderAddViewController_alertDialog_content_needPermission" = "Lemon没有权限扫描系统相册，点击“获取权限”授权后继续完成扫描。";
@@ -63,4 +63,13 @@
 "CheckDeleteSystemPhotoViewController_cleaning_loadingText" = "正在清理，请稍等...";
 "LMSimilarPhotoResultViewContoller_intelligentSelect_text" = "智能选择";
 
-
+"LMFloderAddViewController_accessPhoto_permissionGuide_title" = "允许访问“照片”";
+"LMFloderAddViewController_accessPhoto_permissionGuide_descText" = "扫描系统相册需要这项权限，Lemon 不会上传你的照片信息。";
+"LMFloderAddViewController_accessPhoto_permissionGuide_step1" = "点击“前往设置”，打开“隐私与安全性 › 照片”";
+"LMFloderAddViewController_accessPhoto_permissionGuide_step2" = "打开“Tencent Lemon”右侧的开关";
+"LMFloderAddViewController_accessPhoto_permissionGuide_step3" = "回到这里，重新开始扫描";
+"CheckDeleteSystemPhotoViewController_automation_permissionGuide_title" = "允许 Lemon 控制“照片”";
+"CheckDeleteSystemPhotoViewController_automation_permissionGuide_descText" = "把相似照片整理到相簿需要这项权限，Lemon 不会上传你的照片信息。";
+"CheckDeleteSystemPhotoViewController_automation_permissionGuide_step1" = "点击“前往设置”，打开“隐私与安全性 › 自动化”";
+"CheckDeleteSystemPhotoViewController_automation_permissionGuide_step2" = "展开“Tencent Lemon”，打开“照片”右侧的开关";
+"CheckDeleteSystemPhotoViewController_automation_permissionGuide_step3" = "回到这里点“确定”，继续清理";

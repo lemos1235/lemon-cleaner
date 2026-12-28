@@ -7,12 +7,12 @@
 //
 
 #import "LMScanViewController.h"
+#import <QMUICommon/LMToolPageView.h>
 #import <QMUICommon/QMProgressView.h>
 #import "ImageGroupCompare.h"
 #import "LMPhotoCleanerWndController.h"
 #import "LMSimilarPhotoGroup.h"
 #import <QMCoreFunction/NSColor+Extension.h>
-#import <QMUICommon/LMBackButton.h>
 #import <Masonry/Masonry.h>
 #import <QMCoreFunction/LanguageHelper.h>
 #import <QMCoreFunction/NSButton+Extension.h>
@@ -37,11 +37,8 @@ BOOL FileCheckCanRemove(NSString *path) {
 @interface LMScanViewController ()
 
 
-@property (weak) IBOutlet NSImageView *picView;
-@property (weak) IBOutlet NSTextField *scanningTitleTextField;
-@property (weak) IBOutlet NSTextField *currentPath;
-@property (weak) IBOutlet QMProgressView *progressIndicator;
-@property (weak) IBOutlet LMBackButton *cancelBtn;
+@property (nonatomic, strong) NSTextField *currentPath;
+@property (nonatomic, strong) QMProgressView *progressIndicator;
 @property (nonnull,nonatomic) NSMutableArray<NSMutableArray<NSString *> *> *resultData;
 @property (nonatomic) ImageGroupCompare *imageGroupCompare;
 
@@ -54,41 +51,22 @@ BOOL FileCheckCanRemove(NSString *path) {
 
 
 
-- (instancetype)init
-{
-    self = [super initWithNibName:NSStringFromClass(self.class) bundle:[NSBundle bundleForClass:self.class]];
-    if (self) {
-        //myBundle = [NSBundle bundleForClass:[self class]];
-    }
-    return self;
-}
-
--(void)initViewText{
-    [self.scanningTitleTextField setStringValue:NSLocalizedStringFromTableInBundle(@"LMScanViewController_initViewText_scanningTitleTextField_1", nil, [NSBundle bundleForClass:[self class]], @"")];
-    [LMAppThemeHelper setTitleColorForTextField:self.scanningTitleTextField];
-    
-    [self.currentPath setStringValue:NSLocalizedStringFromTableInBundle(@"LMScanViewController_initViewText_currentPath_2", nil, [NSBundle bundleForClass:[self class]], @"")];
-    [self.cancelBtn setTitle:NSLocalizedStringFromTableInBundle(@"LMScanViewController_initViewText_cancelBtn_1", nil, [NSBundle bundleForClass:[self class]], @"") withColor:[NSColor colorWithHex:0x94979b]];
-    [self.cancelBtn setFocusRingType:NSFocusRingTypeNone];
+- (void)loadView {
+    self.view = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 780, 482)];
 }
 
 -(void)setupViews{
-    [self.scanningTitleTextField mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.top.equalTo(self.picView.mas_bottom).offset(36);
-        make.centerX.equalTo(self.view);
-    }];
-    
-    [self.cancelBtn mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.left.equalTo(self.scanningTitleTextField.mas_right).offset(20);
-        make.centerY.equalTo(self.scanningTitleTextField).offset(3);
-        make.width.equalTo(@50);
-        make.height.equalTo(@23);
-    }];
+    LMToolPageView *page = [[LMToolPageView alloc] initWithIcon:LMToolIconPhoto
+                                                          title:NSLocalizedStringFromTableInBundle(@"LMScanViewController_initViewText_scanningTitleTextField_1", nil, [NSBundle bundleForClass:[self class]], @"")
+                                                           desc:NSLocalizedStringFromTableInBundle(@"LMScanViewController_initViewText_currentPath_2", nil, [NSBundle bundleForClass:[self class]], @"")];
+    self.currentPath = page.descLabel;
+    self.progressIndicator = [page addProgressView];
+    [page addSecondaryButtonWithTitle:NSLocalizedStringFromTableInBundle(@"LMScanViewController_initViewText_cancelBtn_1", nil, [NSBundle bundleForClass:[self class]], @"") target:self action:@selector(actionCancel:)];
+    [page showInView:self.view];
 }
 
 - (void)viewDidLoad {
     [super viewDidLoad];
-    [self initViewText];
     [self setupViews];
     self.timerCount = 0;
     __weak typeof(self) weakSelf = self;
@@ -99,10 +77,6 @@ BOOL FileCheckCanRemove(NSString *path) {
     [[NSRunLoop currentRunLoop]addTimer:self.collectionPathsProgressTimer forMode:NSRunLoopCommonModes];
     [self.collectionPathsProgressTimer fire];
     
-    [self.currentPath setLineBreakMode:NSLineBreakByTruncatingMiddle];
-    
-    self.progressIndicator.value = 0;
-    self.progressIndicator.borderColor = [NSColor clearColor];
     // Do view setup here.
     //NSLog(@"viewDidLoad scanPaths %@", self.scanPaths);
     [[NSNotificationCenter defaultCenter]addObserver:self selector:@selector(onScanResult:) name:ReloadSimilatorImageTableView object:nil];
@@ -156,8 +130,6 @@ BOOL FileCheckCanRemove(NSString *path) {
         if(self.collectionPathsProgressTimer != nil){
             [self.collectionPathsProgressTimer invalidate];
             self.collectionPathsProgressTimer = nil;
-            self.currentPath.frame = NSMakeRect(228, 99, 324, 17);
-            [self.currentPath setAlignment:NSTextAlignmentCenter];
         }
         NSString *resultStr = [notificer.object mutableCopy];
 
@@ -167,18 +139,6 @@ BOOL FileCheckCanRemove(NSString *path) {
         [self.currentPath setStringValue:resultStr] ;
         [self.currentPath setNeedsDisplay:true];        
     });
-}
-
--(void)setProgressViewStyle{
-//    self.scanProgressView = [[QMProgressView alloc] initWithFrame:NSMakeRect(151, 80, 175, 4)];
-//    [self.view addSubview:self.scanProgressView];
-//    self.scanProgressView.backColor = [NSColor colorWithSRGBRed:230/255.0 green:236/255.0 blue:241/255.0 alpha:1.0];
-//    self.scanProgressView.fillColor = [NSColor colorWithSRGBRed:123/255.0 green:207/255.0 blue:140/255.0 alpha:1.0];
-//    self.scanProgressView.borderColor = [NSColor blackColor];
-//    self.scanProgressView.minValue = 0.0;
-//    self.scanProgressView.maxValue = 1.0;
-//    self.scanProgressView.value = 0.0;
-//    [self.scanProgressView setWantsLayer:YES];
 }
 
 - (void)scan:(NSArray<NSString *> *)scanPaths {
@@ -309,7 +269,7 @@ BOOL FileCheckCanRemove(NSString *path) {
     return 0;
 }
 
-- (IBAction)actionCancel:(id)sender {
+- (void)actionCancel:(id)sender {
     [[NSNotificationCenter defaultCenter] removeObserver:self];
     [self showResultView:[self.imageGroupCompare.resultData mutableCopy] withCancelAction:YES];
     [self.imageGroupCompare cancelScan];

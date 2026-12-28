@@ -11,7 +11,7 @@
 @implementation LMAppThemeHelper
 
 +(void)setTitleColorForTextField:(NSTextField *)textField{
-    [self setTextColorName:@"title_color" defaultColor:[NSColor colorWithHex:0x515151] for:textField];
+    [self setTextColorName:@"title_color" defaultColor:[NSColor colorWithHex:0x262626] for:textField];
 }
 
 +(void)setTextColorName: (NSString *)colorName defaultColor: (NSColor *) defaultColor for: (NSTextField *)textField{
@@ -88,7 +88,7 @@
     if (@available(macOS 10.14, *)) {
         return [NSColor colorNamed:@"title_color" bundle:[NSBundle bundleForClass:[self class]]];
     } else {
-        return [NSColor colorWithHex:0x515151];
+        return [NSColor colorWithHex:0x262626];
     }
 }
 
@@ -153,10 +153,10 @@
         if([self isDarkMode]){
             return [NSColor colorWithHex:0xffffff];
         }else{
-            return [NSColor colorWithHex:0x515151];
+            return [NSColor colorWithHex:0x262626];
         }
     } else {
-        return [NSColor colorWithHex:0x515151];
+        return [NSColor colorWithHex:0x262626];
     }
 }
 
@@ -346,7 +346,7 @@
             return [NSColor colorWithHex:0x28283C];
         }
         case LMColor_MainText_Black: {
-            return [NSColor colorWithHex:0x515151];
+            return [NSColor colorWithHex:0x262626];
         }
         case LMColor_SubText_Dark: {
             return [NSColor colorWithHex:0x696969];
