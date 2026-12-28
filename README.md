@@ -1,37 +1,39 @@
 ![Lemon](Resource/lemon_banner.png)
 
 ## 项目简介
-针对中国用户习惯性清理的特点，打造了腾讯柠檬清理，系统性解决macOS设备空间问题。重点聚焦清理功能，对上百款软件提供定制化的清理方案，提供专业的清理建议，帮助用户轻松完成一键式的清理。另外还提供相似照片清理、大文件清理、隐私清理、应用卸载和开机启动项保护等功能，帮助用户多维度的管理自己的电脑。整体设计上清新简洁，状态栏小巧好用，是一款Mac设备必备的实用工具。
+基于[腾讯柠檬清理](https://github.com/Tencent/lemon-cleaner)裁剪的个人自用版：只保留清理相关功能，不联网、无后台常驻界面，构建和运行都不需要开发者证书。仅支持 Apple 芯片，macOS 12.0 及以上。
 
-<img src="Resource/lemon_app.png" alt="lemon_app" style="zoom:80%;" />
+## 功能
+1. 深度扫描清理：针对 Xcode、Sketch 等常见应用逐一定制扫描方案。
+2. 大文件清理：查找占用超过 50M 的大文件。
+3. 重复文件清理：比对重复内容，支持自定义扫描文件夹。
+4. 相似照片清理：筛选相似照片，支持自定义扫描文件夹。
+5. 浏览器隐私清理：支持 Safari/Chrome 等多款浏览器。
+6. 磁盘空间分析：可视化查看空间占用。
 
-## 功能亮点
+## 构建
+```
+make build      # 构建 Release 版到 build 目录
+make run        # 构建并启动 Debug 版
+make install    # 构建并启动 Release 版，首次启动时安装到 /Applications
+make dmg        # 构建 Release 版并打包成 build/Lemon-版本号.dmg
+```
+执行 `make` 查看全部命令。Pods 已随仓库提交，修改 `Podfile` 或增删 `localPod` 中的文件后需要重新执行 `make pods`。
 
-1. 深度扫描清理：针对Xcode、Sketch等常见应用逐一定制扫描方案，精准分析应用文件，分类通俗易懂，随时保持Mac干净清爽。
-2. 大文件清理：全面查找占用超过50M的大文件，揪出磁盘元凶，支持自定义扫描文件夹。
-3. 重复文件清理：智能比对重复内容，腾出磁盘空间，支持自定义扫描文件夹。
-4. 相似照片清理：整理相册好帮手，极速筛选相似照片，支持自定义扫描文件夹。
-5. 浏览器隐私清理：保护浏览器隐私，防止恶意窃取，支持Safari/Chrome等多款浏览器。
-6. 应用卸载：清理应用更干净，不怕卸载有残留。
-7. 开启启动项管理：管理应用开机自启动，运行环境更舒适。
-8. 自定义状态栏展示信息：支持自定义在状态栏实时显示内存占用、磁盘空间、CPU温度、风扇转速、网速等信息。
-9. 更多功能等你来探索！
+首次启动 Release 版时会要求输入管理员密码，把自身安装到 `/Applications` 并注册守护进程 `LemonDaemon`（用于清理需要 root 权限的文件）。守护进程只接受安装时登记的那一份 App 的连接，因此重新编译后首次启动需要再次输入密码。安装后的 App 归 root 所有，防止其他程序改动；从别处（如 dmg 或 `build` 目录）启动时，会自动切换到 `/Applications` 里的那一份。Debug 版不会安装守护进程。
 
+Release 版通过 mergeable libraries 把所有框架的代码并入主程序，内嵌的框架只提供资源。这样可以保留系统的 library validation，防止其他程序替换框架后冒充本 App 连接守护进程，因此不要给 Release 版加上 `disable-library-validation` 权限。
 
 ## 技术模块
 - Lemon：主工程。
-- LemonMonitor：状态栏。
-- LemonBigOldFile：用于大文件清理。
-- LemonDuplicateFile：用于重复文件清理。
-- LemonPhotoClean：用于相似照片清理。
-- LemonUninstaller：用于应用卸载。
-- LemonPrivacyClean：用于隐私清理。
-- LemonLoginItemManager：用于开机启动管理。
-- LemonSpaceAnalyse：用于磁盘空间分析。
-- LemonFileMove：用于文件搬家。
-- LemonHardware：用于硬件信息获取。
-- LemonNetSpeed：用于网络测速。
-- LemonCleaner：用于实际清理操作。
+- LemonClener：垃圾扫描与清理。
+- LemonDaemon：以 root 运行的守护进程。
+- LemonBigOldFile：大文件清理。
+- LemonDuplicateFile：重复文件清理。
+- LemonPhotoClean：相似照片清理。
+- LemonPrivacyClean：浏览器隐私清理。
+- LemonSpaceAnalyse：磁盘空间分析。
+- QMCoreFunction、QMUICommon、LemonFileManager：公共基础库。
 
 
 ## 贡献
