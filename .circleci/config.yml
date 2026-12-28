@@ -1,0 +1,38 @@
+version: 2.1
+
+# 只能手动触发：在 CircleCI 项目页点 Trigger Pipeline，添加布尔参数 build = true。
+# 平时 push 也会创建 pipeline，但没有 workflow 会运行，不消耗额度。
+parameters:
+  build:
+    type: boolean
+    default: false
+
+jobs:
+  build:
+    macos:
+      xcode: 27.3.0
+    resource_class: m4pro.medium
+    steps:
+      - checkout
+
+      # 构建 Release 并打包 dmg，与本地 make dmg 一致
+      - run:
+          name: Build dmg
+          command: make dmg
+
+      # build 目录里还有 DerivedData，只挑出 dmg 和构建日志上传
+      - run:
+          name: Collect artifacts
+          when: always
+          command: |
+            mkdir -p artifacts
+            cp build/Lemon-*.dmg build/xcodebuild-Release.log artifacts/ 2>/dev/null || true
+
+      - store_artifacts:
+          path: artifacts
+
+workflows:
+  build:
+    when: << pipeline.parameters.build >>
+    jobs:
+      - build
