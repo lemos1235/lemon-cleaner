@@ -10,7 +10,6 @@
 #include <stdio.h>
 
 /// 仅允许传入常量命令。禁止把任何用户/客户端可控字符串拼进 cmd。
-NSString* executeCmdAndGetResult(NSString *cmd);
 NSString* executeLaunchPathAndGetResult(NSString *launchPath, NSArray<NSString *> *arguments);
 int executeLaunchPath(NSString *launchPath, NSArray<NSString *> *arguments);
 

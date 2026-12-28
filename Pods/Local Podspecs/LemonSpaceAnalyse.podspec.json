@@ -24,9 +24,6 @@
   ],
   "public_header_files": "Pod/Classes/McSpaceAnalyseWndController.h",
   "dependencies": {
-    "AFNetworking": [
-      "3.2.1"
-    ],
     "QMCoreFunction": [],
     "Masonry": [
       "1.1.0"

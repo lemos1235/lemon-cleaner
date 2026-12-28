@@ -7,13 +7,7 @@
 //
 
 #import "PreferenceWindowController.h"
-#import <QMCoreFunction/McCoreFunction.h>
 #import "PreferenceViewController.h"
-#import "LMPreferenceTabViewController.h"
-#import "LMPreferenceStatusBarViewController.h"
-#ifdef APPSTORE_VERSION
-#import "PreferenceASViewController.h"
-#endif
 
 @interface PreferenceWindowController () <NSWindowDelegate>
 
@@ -32,12 +26,7 @@
 }
 
 - (void)loadWindow {
-    CGRect frame = CGRectZero;
-    if ([McCoreFunction isAppStoreVersion]) {
-        frame = CGRectMake(0, 0, 342, 220);
-    }else{
-        frame = NSMakeRect(0, 0, 600, 482);
-    }
+    CGRect frame = NSMakeRect(0, 0, 529, 300);
     self.window = [[NSWindow alloc] initWithContentRect:frame
                                               styleMask:NSWindowStyleMaskTitled
                    | NSWindowStyleMaskClosable
@@ -60,15 +49,7 @@
 
 
 - (void)showBaseViewController {
-    NSViewController *preferenceVC = nil;
-#ifdef APPSTORE_VERSION
-        preferenceVC = [[PreferenceASViewController alloc] init];
-#else
-//        preferenceVC = [[PreferenceViewController alloc] initWithPreferenceWindowController:self];
-    preferenceVC = [[LMPreferenceTabViewController alloc] init];
-    
-#endif
-    self.window.contentViewController = preferenceVC;
+    self.window.contentViewController = [[PreferenceViewController alloc] init];
 }
 
 - (void)windowDidChangeOcclusionState:(NSNotification *)notification {

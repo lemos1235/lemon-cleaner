@@ -34,8 +34,6 @@ TODO: Add long description of the pod here.
   s.source_files = 'LemonBigOldFile/Classes/**/*'
 
   s.resources = ['LemonBigOldFile/Assets/**/*']
-  
-  s.dependency 'AFNetworking', '3.2.1'
   s.dependency "QMCoreFunction"
   s.dependency "Masonry", '1.1.0'
   s.dependency "QMUICommon"
@@ -43,5 +41,4 @@ TODO: Add long description of the pod here.
   s.public_header_files = 'LemonBigOldFile/Classes/Controller/McBigFileWndController.h'
   s.dependency 'LemonFileManager'
   # s.frameworks = 'Cocoa'
-  # s.dependency 'AFNetworking', '~> 2.3'
 end

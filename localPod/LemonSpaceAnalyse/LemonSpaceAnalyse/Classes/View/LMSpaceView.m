@@ -8,7 +8,6 @@
 #import "LMSpaceView.h"
 #import "LMItem.h"
 #import <Masonry/Masonry.h>
-#import <QMCoreFunction/QMEnvironmentInfo.h>
 #import "NSColor+Extension.h"
 #import <Quartz/Quartz.h>
 #import "LMThemeManager.h"

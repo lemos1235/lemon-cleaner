@@ -32,20 +32,7 @@
                                     <action selector="lemonPeference:" target="Voe-Tx-rLC" id="I9H-ww-veT"/>
                                 </connections>
                             </menuItem>
-                            <menuItem title="打开状态栏" id="tjx-iT-XSu">
-                                <modifierMask key="keyEquivalentModifierMask"/>
-                                <connections>
-                                    <action selector="lemonOpenTray:" target="Voe-Tx-rLC" id="e9Y-Hw-ggg"/>
-                                </connections>
-                            </menuItem>
                             <menuItem isSeparatorItem="YES" id="8Fj-MQ-g9O"/>
-                            <menuItem title="隐私协议" id="8Qw-f1-ca7">
-                                <modifierMask key="keyEquivalentModifierMask"/>
-                                <connections>
-                                    <action selector="lemonOpenPrivacyPolicy:" target="Voe-Tx-rLC" id="SiS-H0-OH4"/>
-                                </connections>
-                            </menuItem>
-                            <menuItem isSeparatorItem="YES" id="wFC-TO-SCJ"/>
                             <menuItem title="隐藏 Lemon Cleaner" keyEquivalent="h" id="Olw-nP-bQN">
                                 <connections>
                                     <action selector="hide:" target="-1" id="PnN-Uc-m68"/>
@@ -139,17 +126,6 @@
                     <modifierMask key="keyEquivalentModifierMask"/>
                     <menu key="submenu" title="帮助" systemMenu="help" id="F2S-fz-NVQ">
                         <items>
-                            <menuItem title="收集日志" id="h02-Kg-SYn">
-                                <modifierMask key="keyEquivalentModifierMask"/>
-                                <connections>
-                                    <action selector="collectLemonLogInfoAction:" target="Voe-Tx-rLC" id="MKe-08-g9i"/>
-                                </connections>
-                            </menuItem>
-                            <menuItem title="反馈建议" keyEquivalent="?" id="FKE-Sm-Kum">
-                                <connections>
-                                    <action selector="feedback:" target="Voe-Tx-rLC" id="cqZ-Jc-krQ"/>
-                                </connections>
-                            </menuItem>
                         </items>
                     </menu>
                 </menuItem>

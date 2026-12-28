@@ -12,7 +12,6 @@
 #import "QMLargeOldManager.h"
 #import <QMUICommon/NSFontHelper.h>
 #import <QMUICommon/LMRectangleButton.h>
-#import <QMUICommon/RatingUtils.h>
 #import "NSColor+Extension.h"
 #import "NSString+Extension.h"
 #import "NSFont+Extension.h"
@@ -57,7 +56,6 @@
 
 
 - (void)initData {
-    [RatingUtils recordCleanFinishAction];
 }
 
 - (void)initView {

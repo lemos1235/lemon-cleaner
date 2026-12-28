@@ -28,18 +28,10 @@ NSString *kLMCleanKnowLedge = @"~/Library/Application Support/com.tencent.lemon/
         m_cautionItemDict = [[NSMutableDictionary alloc] init];
         m_categoryDict = [[NSMutableDictionary alloc] init];
         
-        if ([McCoreFunction isAppStoreVersion]) {
-            if ([LanguageHelper getCurrentSystemLanguageType] == SystemLanguageTypeChinese) {
-                kLMCleanKnowLedge = [@"~/Library/Application Support/com.tencent.LemonLite/KnowledgeCh/2" stringByExpandingTildeInPath];
-            }else{
-                kLMCleanKnowLedge = [@"~/Library/Application Support/com.tencent.LemonLite/KnowledgeEn/2" stringByExpandingTildeInPath];
-            }
-        } else {
-            if ([LanguageHelper getCurrentSystemLanguageType] == SystemLanguageTypeChinese) {
-                kLMCleanKnowLedge = [@"~/Library/Application Support/com.tencent.lemon/KnowledgeCh/2" stringByExpandingTildeInPath];
-            }else{
-                kLMCleanKnowLedge = [@"~/Library/Application Support/com.tencent.lemon/KnowledgeEn/2" stringByExpandingTildeInPath];
-            }
+        if ([LanguageHelper getCurrentSystemLanguageType] == SystemLanguageTypeChinese) {
+            kLMCleanKnowLedge = [@"~/Library/Application Support/com.tencent.lemon/KnowledgeCh/2" stringByExpandingTildeInPath];
+        }else{
+            kLMCleanKnowLedge = [@"~/Library/Application Support/com.tencent.lemon/KnowledgeEn/2" stringByExpandingTildeInPath];
         }
     }
     return self;
@@ -62,9 +54,6 @@ NSString *kLMCleanKnowLedge = @"~/Library/Application Support/com.tencent.lemon/
 
 - (NSString *)_knowledgeSupportRoot
 {
-    if ([McCoreFunction isAppStoreVersion]) {
-        return [@"~/Library/Application Support/com.tencent.LemonLite" stringByExpandingTildeInPath];
-    }
     return [@"~/Library/Application Support/com.tencent.lemon" stringByExpandingTildeInPath];
 }
 
@@ -157,11 +146,7 @@ NSString *kLMCleanKnowLedge = @"~/Library/Application Support/com.tencent.lemon/
     }
     else
     {
-        if ([McCoreFunction isAppStoreVersion]) {
-            path = [[NSBundle bundleForClass:[self class]] pathForResource:@"garbage_appstore" ofType:@"xml"];
-        } else {
-            path = [[NSBundle bundleForClass:[self class]] pathForResource:@"garbage1" ofType:@"xml"];
-        }
+        path = [[NSBundle bundleForClass:[self class]] pathForResource:@"garbage1" ofType:@"xml"];
     }
 }
 

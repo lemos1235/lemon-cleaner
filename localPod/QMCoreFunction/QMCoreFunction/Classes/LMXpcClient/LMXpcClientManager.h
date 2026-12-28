@@ -7,15 +7,11 @@
 //
 
 #import <Foundation/Foundation.h>
-#import "LMXPCInterfaceDelegate.h"
 
 @interface LMXpcClientManager : NSObject {
     
 }
 
-@property (nonatomic, strong) NSString *strLemonName;
-@property (nonatomic, strong) NSString *strLemonMonitorName;
-@property (nonatomic, weak) id<LMXPCInterfaceDelegate> delegate;
 
 + (LMXpcClientManager*)sharedInstance;
 - (void)buildXPCConnectChannel;

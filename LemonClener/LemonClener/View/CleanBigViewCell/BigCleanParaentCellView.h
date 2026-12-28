@@ -7,7 +7,6 @@
 //
 
 #import <Cocoa/Cocoa.h>
-#import <QMUICommon/QMCheckboxButton.h>
 #import "LMCheckboxButton.h"
 
 @interface BigCleanParaentCellView : NSTableCellView

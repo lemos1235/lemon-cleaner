@@ -17,7 +17,6 @@
 #import <QMUICommon/LMViewHelper.h>
 #import <QMUICommon/FullDiskAccessPermissionViewController.h>
 #import <QMCoreFunction/QMFullDiskAccessManager.h>
-#import <QMCoreFunction/QMDisk.h>
 //#import "NSBe"
 //#import <QMUICommon/PathSelectViewController.h>
 

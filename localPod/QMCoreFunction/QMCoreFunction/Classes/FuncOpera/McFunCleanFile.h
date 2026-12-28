@@ -25,8 +25,6 @@
           delegate:(id<McCleanDelegate>)cleanDelegate
         removeType:(McCleanRemoveType)type;
 
-- (int)moveFileItem:(NSString *)path1 toPath:(NSString *)path2;
-- (int)copyFileItem:(NSString *)path1 toPath:(NSString *)path2;
 
 -(void)removeFileByDaemonWithPath: (NSString *)path;
 @end

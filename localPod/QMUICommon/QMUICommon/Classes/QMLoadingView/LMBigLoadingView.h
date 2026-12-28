@@ -2,7 +2,6 @@
 //  LMBigLoadingView.h
 //  QMUICommon
 //
-//  
 //  Copyright © 2019 Tencent. All rights reserved.
 //
 
@@ -10,7 +9,8 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-@interface LMBigLoadingView : NSImageView
+/// 居中显示系统转圈指示器
+@interface LMBigLoadingView : NSView
 - (void)invalidate;
 @end
 

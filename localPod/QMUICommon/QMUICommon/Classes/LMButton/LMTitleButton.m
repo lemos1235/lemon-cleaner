@@ -7,6 +7,8 @@
 //
 
 #import "LMTitleButton.h"
+#import <QMCoreFunction/NSColor+Extension.h>
+#import <QMCoreFunction/NSButton+Extension.h>
 
 @implementation LMTitleButton
 

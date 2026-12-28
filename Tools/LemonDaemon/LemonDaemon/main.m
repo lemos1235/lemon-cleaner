@@ -8,14 +8,8 @@
 
 #import <Foundation/Foundation.h>
 #import "LemonDaemonConst.h"
-#import "CmcSystem.h"
-#import "McPipeThread.h"
 #import "McUninstall.h"
-#import "OwlManageDaemon.h"
-#import "LemonBizManager.h"
 #import "LMDaemonListenerDelegate.h"
-#import "DaemonStartup.h"
-#import "LemonBizManager.h"
 #import "LMPlistHelper.h"
 #import "CmcFileAction.h"
 
@@ -91,23 +85,6 @@ void redirectNSLog(NSString *suffix, NSInteger persistDays){
     redirectLogToFile(logfilePath, persistDays, 100);
 }
 
-void* bundleCopyCallBack()
-{
-    CFURLRef bundleURL = CFURLCreateWithFileSystemPath(kCFAllocatorDefault, (CFStringRef)DEFAULT_APP_PATH, kCFURLPOSIXPathStyle, true);
-    CFBundleRef mainBundle = CFBundleCreate(kCFAllocatorDefault, bundleURL);
-    CFRelease(bundleURL);
-    
-    return mainBundle;
-}
-
-BOOL isAppRunningBundleId(NSString *bundelId){
-    NSArray *runnings= [NSRunningApplication runningApplicationsWithBundleIdentifier:bundelId];
-    NSLog(@"[TrashDel, running%@:%@", bundelId, runnings);
-    return [runnings count] > 0;
-}
-
-
-
 int main(int argc, const char * argv[])
 {
 
@@ -136,33 +113,6 @@ int main(int argc, const char * argv[])
             redirectNSLog([NSString stringWithUTF8String:argv[1]], 30);
             NSLog(@"[QMAgent] Ready to install for %s (ver: %s)", argv[2], argv[3]);
             NSLog(@" agent Path:%@", [[NSBundle mainBundle] bundlePath]);
-            int nRet = InstallCastle(argv[2], argv[3], atoi(argv[4]));
-            [[NSDistributedNotificationCenter defaultCenter] postNotificationName:kInstallFinishNotify
-                                                                           object:[[NSNumber numberWithInt:nRet] stringValue]
-                                                                         userInfo:nil
-                                                                        options:NSNotificationPostToAllSessions];
-            NSLog(@"[install] return");
-            return nRet;
-        }
-        
-        // 安装命令 - 命令参数 | 用户名 | 版本号 | 主进程ID
-        if (argc == 6 && strcmp(argv[1], kRepairCmd_cstr) == 0)
-        {
-            // 安装流程，会先删旧再装新，删旧的时候不会删perference
-            redirectNSLog([NSString stringWithUTF8String:argv[1]], 30);
-            NSLog(@"[QMAgent] Ready to install for %s (ver: %s)", argv[2], argv[3]);
-            NSLog(@" agent Path:%@", [[NSBundle mainBundle] bundlePath]);
-            
-            
-            // 移动文件时先把卸载监听unload掉
-            unloadPlistByLable(DAEMON_UNINSTALL_LAUNCHD_LABLE);
-            unloadAgentPlistByLableForAllUser(DAEMON_UNINSTALL_LAUNCHD_LABLE);
-            if (fileMoveTo(argv[5], (char *)[DEFAULT_APP_PATH UTF8String], MCCMD_MOVEFILE_MOVE) == -1)
-            {
-                NSLog(@"Update fail when replacing APP file");
-                return -1;
-            }
-            
             int nRet = InstallCastle(argv[2], argv[3], atoi(argv[4]));
             [[NSDistributedNotificationCenter defaultCenter] postNotificationName:kInstallFinishNotify
                                                                            object:[[NSNumber numberWithInt:nRet] stringValue]
@@ -220,24 +170,9 @@ int main(int argc, const char * argv[])
             return 0;
         }
         
-        // 注册返回主bundle的回调
-        CmcRegisterBundleCallBack(&bundleCopyCallBack);
-                
-        // 需要手动设置版本号
-        NSString *curVersion = [[[NSBundle bundleWithPath:DEFAULT_APP_PATH] infoDictionary] objectForKey:@"CFBundleShortVersionString"];
-        curVersion = [curVersion stringByAppendingString:@".1"];
-               
-        NSOperationQueue *operQueue = [[NSOperationQueue alloc] init];
-                
         NSXPCListener *listener = nil;
         LMDaemonListenerDelegate *delegate = nil;
    
-        //11.3及以上系统暂时屏蔽隐私防护功能入口
-        if (@available(macOS 11.3, *)) {
-        } else {
-            [OwlManageDaemon shareInstance];
-        }
-        
         //use xpc
         {
             NSLog(@"LemonDaemon use xpc");

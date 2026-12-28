@@ -14,18 +14,7 @@
 - (NSString *)stringByExpandingTildeInPathIgnoreSandbox{
     
     NSString *tempValue;
-    if ([McCoreFunction isAppStoreVersion]){
-        if ([self containsString:@"~"]) {
-            NSString *homePath = [NSString getUserHomePath];
-            NSString *newValue = [self stringByReplacingOccurrencesOfString:@"~" withString:@""];
-            //NSLog(@"tempValue: %@, \nhomePath: %@", tempValue, homePath);
-            tempValue = [NSString stringWithFormat:@"%@%@", homePath, newValue];
-        }else{
-            tempValue = [self stringByStandardizingPath];
-        }
-    } else {
-        tempValue = [self stringByExpandingTildeInPath];
-    }
+    tempValue = [self stringByExpandingTildeInPath];
     return tempValue;
 }
 @end

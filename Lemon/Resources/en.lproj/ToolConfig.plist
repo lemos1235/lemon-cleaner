@@ -13,8 +13,7 @@
 		<key>toolName</key>
 		<string>Large File</string>
 		<key>toolDesc</key>
-		<string>Find and delete files
-larger than 50MB</string>
+		<string>Find and delete files larger than 50MB</string>
 		<key>recommend</key>
 		<true/>
 		<key>reportId</key>
@@ -31,8 +30,7 @@ larger than 50MB</string>
 		<key>toolName</key>
 		<string>Duplicate File</string>
 		<key>toolDesc</key>
-		<string>Retrieve and delete
-duplicate files</string>
+		<string>Retrieve and delete duplicate files</string>
 		<key>recommend</key>
 		<true/>
 		<key>reportId</key>
@@ -49,30 +47,11 @@ duplicate files</string>
 		<key>toolName</key>
 		<string>Similar Photos</string>
 		<key>toolDesc</key>
-		<string>Find and compare
-similar photos</string>
+		<string>Find and compare similar photos</string>
 		<key>recommend</key>
 		<true/>
 		<key>reportId</key>
 		<integer>7204</integer>
-	</dict>
-	<key>McAppUninstaller</key>
-	<dict>
-		<key>toolId</key>
-		<integer>3</integer>
-		<key>toolPicName</key>
-		<string>uninstallapp</string>
-		<key>className</key>
-		<string>McUninstallWindowController</string>
-		<key>toolName</key>
-		<string>App Uninstall</string>
-		<key>toolDesc</key>
-		<string>Remove applications
-and associated files</string>
-		<key>recommend</key>
-		<false/>
-		<key>reportId</key>
-		<integer>7205</integer>
 	</dict>
 	<key>McPrivacyBroswer</key>
 	<dict>
@@ -85,30 +64,11 @@ and associated files</string>
 		<key>toolName</key>
 		<string>Privacy Clean</string>
 		<key>toolDesc</key>
-		<string>Wash browser
-tracks</string>
+		<string>Wash browser tracks</string>
 		<key>recommend</key>
 		<false/>
 		<key>reportId</key>
 		<integer>7206</integer>
-	</dict>
-	<key>McLoginItem</key>
-	<dict>
-		<key>toolId</key>
-		<integer>5</integer>
-		<key>toolPicName</key>
-		<string>loginitem</string>
-		<key>className</key>
-		<string>LMLoginItemManageWindowController</string>
-		<key>toolName</key>
-		<string>Startup Items</string>
-		<key>toolDesc</key>
-		<string>Stop apps or services
-running at startup</string>
-		<key>recommend</key>
-		<false/>
-		<key>reportId</key>
-		<integer>7207</integer>
 	</dict>
 	<key>McDiskAnalyzer</key>
 	<dict>
@@ -121,29 +81,11 @@ running at startup</string>
 		<key>toolName</key>
 		<string>Disk Analyzer</string>
 		<key>toolDesc</key>
-		<string>In-depth analysis of disk
- space</string>
+		<string>In-depth analysis of disk space</string>
 		<key>recommend</key>
 		<false/>
 		<key>reportId</key>
 		<integer>7208</integer>
-	</dict>
-	<key>McLemonLab</key>
-	<dict>
-		<key>toolId</key>
-		<integer>7</integer>
-		<key>toolPicName</key>
-		<string>icon_tool_lemon_lab</string>
-		<key>className</key>
-		<string>lemon_lab</string>
-		<key>toolName</key>
-		<string>Lemon Lab</string>
-		<key>toolDesc</key>
-		<string>Discover more free Apps</string>
-		<key>recommend</key>
-		<false/>
-		<key>reportId</key>
-		<integer>7209</integer>
 	</dict>
 </dict>
 </plist>

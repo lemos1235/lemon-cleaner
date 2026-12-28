@@ -496,19 +496,4 @@
         });
 }
 
-/*
- moveFileItem移动文件，copyFileItem拷贝文件（root权限）
- 返回值:其他值成功，-1失败
- path1:原路径
- path2:目标路径
- */
-- (int)moveFileItem:(NSString *)path1 toPath:(NSString *)path2
-{
-    return _dm_moveto_file([path1 UTF8String], [path2 UTF8String], MCCMD_MOVEFILE_MOVE);
-}
-- (int)copyFileItem:(NSString *)path1 toPath:(NSString *)path2
-{
-    return _dm_moveto_file([path1 UTF8String], [path2 UTF8String], MCCMD_MOVEFILE_COPY);
-}
-
 @end

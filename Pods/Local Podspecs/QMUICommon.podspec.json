@@ -26,7 +26,6 @@
   ],
   "prefix_header_file": "QMUICommon/Classes/QMUICommon-Prefix.pch",
   "resources": [
-    "QMUICommon/Assets/QMCheckboxButton/*.png",
     "QMUICommon/Assets/QMLoadingView/*.png",
     "QMUICommon/Assets/QMUICommon.xcassets",
     "QMUICommon/Assets/zh-Hans.lproj/Localizable.strings",

@@ -45,7 +45,7 @@
     // 配置保存
     // 上次清理的时间
     QMDataCenter * dataCenter = [QMDataCenter defaultCenter];
-    [dataCenter setDouble:[[[QMNetworkClock sharedInstance] networkTime] timeIntervalSince1970]
+    [dataCenter setDouble:[[NSDate date] timeIntervalSince1970]
                    forKey:kQMLastCleanTime];
     [dataCenter setObject:[NSNumber numberWithUnsignedLongLong:size]
                    forKey:kQMLastCleanSize];
@@ -62,84 +62,59 @@
 // 调用CoreFunction 删除文件
 - (void)removeItemWithCleanType:(NSArray *)array cleanType:(QMCleanType)type
 {
-    if ([McCoreFunction isAppStoreVersion]){
-#ifdef DEBUG
-        NSLog(@"debug not delete pathArray : %@", array);
-#else
-        if (array){
-            NSLog(@"pathArray : %@", array);
-            NSFileManager *fileManager = [NSFileManager defaultManager];
-            for (NSString *tempPath in array) {
-                if(type == QMCleanTruncate){
-                    NSFileHandle *file = [NSFileHandle fileHandleForUpdatingAtPath:tempPath];
-                    if (file != nil)
-                    {
-                        [file truncateFileAtOffset:0];
-                        [file closeFile];
-                    }
-                }else{
-                    NSError *error;
-                    [fileManager removeItemAtPath:tempPath error:&error];
-                    NSLog(@"delete file error = %@", error);
+    McCoreFunction * coreFunction = [McCoreFunction shareCoreFuction];
+    McCleanRemoveType removeType = McCleanRemoveRoot;
+    switch (type)
+    {
+            case QMCleanCutBinary:
+                removeType = McCleanCutBinaryRoot;
+                break;
+            case QMCleanDeleteBinary:
+                removeType = McCleanCutBinaryRoot;
+                break;
+            case QMCleanTruncate:
+                removeType = McCleanTruncateRoot;
+                break;
+            case QMCleanDeletePackage:
+            case QMCleanMoveTrash:
+                removeType = McCleanMoveTrashRoot;
+                break;
+            case QMCleanRemoveLogin:
+                {
+                    for (NSString * str in array)
+                    [QMCleanerUtils removeUserLoginItem:str];
+                    return;
                 }
-            }
-        }
-#endif
-    } else {
-        McCoreFunction * coreFunction = [McCoreFunction shareCoreFuction];
-        McCleanRemoveType removeType = McCleanRemoveRoot;
-        switch (type)
+            default:
+                break;
+    }
+    if (type == QMCleanSafariCookies)
+    {
+        NSHTTPCookieStorage *cookieStorage = [NSHTTPCookieStorage sharedHTTPCookieStorage];
+        NSArray * cookies = [cookieStorage cookies];
+        for (NSHTTPCookie * cookie in cookies)
         {
-                case QMCleanCutBinary:
-                    removeType = McCleanCutBinaryRoot;
-                    break;
-                case QMCleanDeleteBinary:
-                    removeType = McCleanCutBinaryRoot;
-                    break;
-                case QMCleanTruncate:
-                    removeType = McCleanTruncateRoot;
-                    break;
-                case QMCleanDeletePackage:
-                case QMCleanMoveTrash:
-                    removeType = McCleanMoveTrashRoot;
-                    break;
-                case QMCleanRemoveLogin:
-                    {
-                        for (NSString * str in array)
-                        [QMCleanerUtils removeUserLoginItem:str];
-                        return;
-                    }
-                default:
-                    break;
+            [cookieStorage deleteCookie:cookie];
         }
-        if (type == QMCleanSafariCookies)
-        {
-            NSHTTPCookieStorage *cookieStorage = [NSHTTPCookieStorage sharedHTTPCookieStorage];
-            NSArray * cookies = [cookieStorage cookies];
-            for (NSHTTPCookie * cookie in cookies)
-            {
-                [cookieStorage deleteCookie:cookie];
-            }
-        }
-        if (type == QMCleanRemoveLanguage)
-        {
-            // 删除语言文件对当前文件夹lproj文件判断
-            //        for (NSString * languageStr in array)
-            //        {
-            //            if ([QMCleanerUtils checkLanguageCanRemove:languageStr])
-            //            {
-            //                [coreFunction cleanItemAtPath:nil array:array removeType:removeType];
-            //            }
-            //        }
-            
-            [coreFunction cleanItemAtPath:nil array:array removeType:removeType];
-        }
-        else
-        {
-            [self __checkIfNeedRemoveXcodeRuntimeSimulator:array];
-            
-            [coreFunction cleanItemAtPath:nil array:array removeType:removeType];
-        }
+    }
+    if (type == QMCleanRemoveLanguage)
+    {
+        // 删除语言文件对当前文件夹lproj文件判断
+        //        for (NSString * languageStr in array)
+        //        {
+        //            if ([QMCleanerUtils checkLanguageCanRemove:languageStr])
+        //            {
+        //                [coreFunction cleanItemAtPath:nil array:array removeType:removeType];
+        //            }
+        //        }
+        
+        [coreFunction cleanItemAtPath:nil array:array removeType:removeType];
+    }
+    else
+    {
+        [self __checkIfNeedRemoveXcodeRuntimeSimulator:array];
+        
+        [coreFunction cleanItemAtPath:nil array:array removeType:removeType];
     }
 }
 
@@ -726,7 +701,6 @@
     }
     return totalCount;
 }
-
 
 
 - (void)processClean:(NSMutableDictionary *)resultDict actionSource:(QMCleanerActionSource)source {

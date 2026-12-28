@@ -15,7 +15,6 @@
 #import <QMCoreFunction/NSImage+Extension.h>
 #import "LMDuplicateWindowController.h"
 #import "SizeHelper.h"
-#import <QMUICommon/RatingUtils.h>
 #import <QMUICommon/LMAppThemeHelper.h>
 
 @implementation LMDuplicateCleanResultViewController
@@ -35,7 +34,6 @@
 
 
 - (void)initData {
-    [RatingUtils recordCleanFinishAction];
 }
 
 - (void)initView {

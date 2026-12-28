@@ -23,25 +23,18 @@
 #import <QMUICommon/SharedPrefrenceManager.h>
 #import "CleanerCantant.h"
 #import <QMUICommon/NSFontHelper.h>
-#import "MacDeviceHelper.h"
 #import "LMCategoryStateImageView.h"
 #import <QMCoreFunction/LMBookMark.h>
 #import <QMCoreFunction/NSString+Extension.h>
 #import <QMCoreFunction/McCoreFunction.h>
 #import <QMCoreFunction/LanguageHelper.h>
 #import "LMAppSandboxHelper.h"
-#import <QMUICommon/RatingUtils.h>
 #import <QMUICommon/LemonSuiteUserDefaults.h>
 #import <QMUICommon/FullDiskAccessPermissionViewController.h>
 #import <QMUICommon/QMBaseWindowController.h>
 #import "LemonVCModel.h"
-#import <QMUICommon/QMButton.h>
-#import "LMMaskView.h"
-#import "LMGSView.h"
-#import "LMFileMoveIntroduceVC.h"
-#import <LemonFileMove/LMFileMoveDefines.h>
 #import <QMUICommon/GetFullAccessWndController.h>
-#import <LemonStat/McSystemInfo.h>
+#import <sys/sysctl.h>
 
 #define kQMNetworkFileChangedNotificaton    @"QMNetworkFileChangedNotificaton"    //数据文件更新的通知
 #define kCategoryNil    @"0"    //空占位
@@ -49,15 +42,6 @@
 #define kCategoryApp    @"2"    //应用垃圾
 #define kCategoryInt    @"3"    //上网垃圾
 
-#define kGuideAnimateCount  60              //引导动画最大计数
-#define kGuideBubbleCount   60              //引导气泡动画帧数
-#define kGuideArrowCount    30              //引导箭头动画帧数
-#define kGuideBubbleString  @"bubble_%05d"  //引导气泡动画文件名
-#define kGuideArrowString   @"arrow_%05d"   //引导箭头动画文件名
-#define kGuideArrowUnloadLessIndex  1       //引导箭头动画，在MacOS 15上不加载比该值小的图片，显示错误，为黑色
-#define kGuideArrowUnloadMoreIndex  19      //引导箭头动画，在MacOS 15上不加载比该值大的图片，显示错误，为黑色
-#define kGuideBubbleUnloadLessIndex 18      //引导气泡动画，在MacOS 15上不加载比该值小的图片，显示错误，为黑色
-#define kGuideBubbleUnloadMoreIndex 43      //引导气泡动画，在MacOS 15上不加载比该值大的图片，显示错误，为黑色
 
 #define kUpAnimatePointX        59          //动画上面部分的最终位置，跟BigView中Icon保持一致
 #define kUpAnimatePointY        473         //动画上面部分的最终位置，跟BigView中Icon保持一致
@@ -65,14 +49,11 @@
 #define kAnimateDuration        0.15        //动画默认时长
 #define kAnimateBottomTransY    -200        //动画下半部分的默认位移大小
 
-#define MAS_SHOW_STATUS_BAR_GUIDE @"mas_show_status_bar_guide" //发送app store的通知
 #define MAIN_APP_GET_DIR_PRIVACY @"main_app_get_dir_privacy"
 #define UPDATE_APP_NAME         @"LemonUpdate.app"
-#define CLOSE_TIP_505_ACTIVITY         @"CLOSE_TIP_505_ACTIVITY" // 关闭505新春活动
 //设置各种Label在清理状态下的颜色
 #define CLEAN_LABEL_TAEXT_COLOR_10_13 [NSColor colorNamed:@"title_color" bundle:[NSBundle mainBundle]] : [NSColor colorWithHex:0x94979B]
 #define CLEAN_LABEL_TAEXT_COLOR_10_11 [NSColor colorWithHex:0x515151] : [NSColor colorWithHex:0x94979B]
-
 
 
 #define K_CELAN_SELECTED_SIZE   totalSelectedSize     //实际清理的大小
@@ -80,14 +61,12 @@
 
 #define DEFAULT_APP_PATH        @"/Applications/Tencent Lemon.app"
 
-#define kLemonUserDidEnterWeb_505 @"kLemonUserDidEnterWeb_505"              // 用户进入过web活动页
-
 
 #define kLMFullAccessDisplayAfterInstallation_Count @"kLMFullAccessDisplayAfterInstallation_Count"
 #define kLMFullAccessDisplayAfterInstallation_LastBootTime @"kLMFullAccessDisplayAfterInstallation_LastBootTime"
 #define LemonFullAccessMaxDisplayAfterInstallation 2 // 最多展示2次
 
-@interface LMCleanScanViewController ()<QMCleanManagerDelegate, CategoryProgressViewDelegate, ChooseCategoryDelegate, CAAnimationDelegate, NSOpenSavePanelDelegate, QMWindowDelegate, LMMaskViewDelegete, LMGSViewDelegete, LMFileMoveIntroduceVCDelegate>
+@interface LMCleanScanViewController ()<QMCleanManagerDelegate, CategoryProgressViewDelegate, ChooseCategoryDelegate, CAAnimationDelegate, NSOpenSavePanelDelegate, QMWindowDelegate>
 {
     BOOL isDidAppear;
     UInt64 _totalSize;
@@ -101,20 +80,13 @@
     NSUInteger _cleanTime;
     // selected
     UInt64 _totalSelectedSize;
-    BOOL _isCloseToolView;
     
     NSString* _floatViewIdx;
     
     UInt64 _sysSelectSize;
     UInt64 _appSelectSize;
     UInt64 _intSelectSize;
-    BOOL _canClickShowToolViewBtn;
     BOOL _isCleanOrChooseRubbish;
-    
-    BOOL _isShowGuide;
-    NSTimer * _guideTimer;
-    int _guideCount;
-    BOOL _isBubbleShown;
     
     //扫描转圈动画
     NSTimer *_scanAniTimer;
@@ -125,7 +97,6 @@
     NSInteger _currentCount;//当前扫描或者清理当前图片计数
     
     //将正常调用放到动画结束后（added by levey）
-    NSInteger _isAnimateToShowScanView;         //动画计数，当减为0时继续正常调用
     NSInteger _isAnimateToShowBigCleanView;     //动画计数，当减为0时继续正常调用
     NSInteger _isAnimating;                     //动画计数，用于屏蔽动画中点击事件和跳转逻辑（切换动画同一时间只有一套，可以用一个计数简单处理）
     NSInteger _isAnimateToShowMainView;         //动画计数，当减为0时继续正常调用
@@ -168,7 +139,6 @@
 //main view
 
 @property (strong) IBOutlet NSView *mainView;
-@property (weak) IBOutlet LMButton *showToolBtn;
 @property (weak) IBOutlet CircleCleanImageView *mainCircleImageView;
 @property (weak) IBOutlet NSTextField *mainViewTitleLabel;
 @property (weak) IBOutlet NSTextField *mainViewDescLabel;
@@ -222,27 +192,9 @@
 @property (weak, readwrite) IBOutlet NSTextField *resultTitleLabel;
 @property (weak, readwrite) IBOutlet LMButton *resultBtn;
 
-//guideView
-@property (weak, readwrite) IBOutlet NSView *guideView;
-@property (weak) IBOutlet NSImageView *bubbleImageView;
-@property (weak) IBOutlet NSImageView *arrowImageView;
-@property (weak) IBOutlet NSTextField *guideDescLabel1;
-@property (weak) IBOutlet NSTextField *guideDescLabel2;
 @property (assign, nonatomic) BOOL isParseEnd;
 
 //@property (assign) NSTimeInterval timeInterval;
-@property(nonatomic, assign) long timerNum;
-@property(nonatomic, strong) NSTimer *happyBirTimer; // 三周年动画定时器
-@property(nonatomic, strong) QMButton *happyBirthBtn; // 三周年入口按钮
-@property(nonatomic, strong) NSTextField *happyBirText; // 三周年文案
-@property(nonatomic, strong) NSImageView *finishImageView;  //活动完成提示点
-@property (nonatomic, assign) NSInteger networkType;
-@property(nonatomic, strong) NSButton *activityCard;
-@property(nonatomic, strong) NSView *blurView;
-@property(nonatomic, strong) NSImageView *iconBackImageView;
-@property(nonatomic, strong) LMMaskView *activityMask;
-@property(nonatomic, strong) QMButton *activityButton;
-@property(nonatomic, strong) LMGSView *maskBlurView;
 @end
 
 @implementation LMCleanScanViewController
@@ -257,45 +209,17 @@
 }
 
 - (void)viewDidLoad {
-    // 设置: 关闭文案动画
-    [[NSUserDefaults standardUserDefaults] setBool:YES forKey:CLOSE_TIP_505_ACTIVITY];
-    [[NSUserDefaults standardUserDefaults] setBool:YES forKey:kLemonUserDidEnterWeb_505];
     [super viewDidLoad];
     // Do view setup here.
     [LMAppSandboxHelper shareInstance];
     bundle = [NSBundle bundleForClass:self.class];
     [self initData];
     [self initView];
-    [self setShowToolBtnWithOpenState:[SharedPrefrenceManager getBool:IS_SHOW_BIG_VIEW]];
     if([FullDiskAccessPermissionViewController needShowRequestFullDiskAccessPermissionAlert]){
         [FullDiskAccessPermissionViewController showFullDiskAccessRequestIfNeededWithParentController:self sourceType:MAIN_CLEANER_SMALL_VIEW];
         _isShowedFullAccessWhenFirstInstallation = YES;
     }
     
-    // 如果进入过活动 则不显示文案动画
-    BOOL didEnterWeb = [[NSUserDefaults standardUserDefaults] boolForKey:kLemonUserDidEnterWeb_505];
-    if (!didEnterWeb) {
-        NSMutableDictionary *firstViewDict = [NSMutableDictionary dictionary];
-        NSViewAnimation *theAnim;
-        NSRect firstViewFrame;
-        NSRect newViewFrame;
-        firstViewFrame = [self.happyBirText frame];
-        [firstViewDict setObject:self.happyBirText forKey:NSViewAnimationTargetKey];
-        [firstViewDict setObject:[NSValue valueWithRect:firstViewFrame]
-                          forKey:NSViewAnimationStartFrameKey];
-        newViewFrame = firstViewFrame;
-        newViewFrame.size.width += 80;
-        [firstViewDict setObject:[NSValue valueWithRect:newViewFrame]
-                                  forKey:NSViewAnimationEndFrameKey];
-        theAnim = [[NSViewAnimation alloc] initWithViewAnimations:[NSArray arrayWithObjects:firstViewDict, nil]];
-        // 设置动画的一些属性.比如持续时间0.5秒
-        [theAnim setDuration:1.0];
-        // 启动动画
-        [theAnim setAnimationCurve:NSAnimationLinear];
-        [theAnim setAnimationBlockingMode:NSAnimationNonblocking];
-        [theAnim startAnimation];
-        [[NSUserDefaults standardUserDefaults] setBool:YES forKey:kLemonUserDidEnterWeb_505];
-    }
 }
 
 -(void)dealloc{
@@ -309,13 +233,10 @@
     self.cleanStatus = CleanStatusMainPage;
     self.nowCleanCategory = CleanCategoryStart;
     _isCleanOrChooseRubbish = YES;
-    _canClickShowToolViewBtn = YES;
-    _isAnimateToShowScanView = 0;
     _isAnimateToShowBigCleanView = 0;
     _isAnimateToShowMainView = 0;
     _isAnimating = 0;
     self.isParseEnd = NO;
-    self.networkType = 1;
     [[NSNotificationCenter defaultCenter] addObserver:self
                                              selector:@selector(cleanItemParseEnd:)
                                                  name:kQMCleanXMLItemParseEnd
@@ -344,25 +265,6 @@
                                              selector:@selector(showGetDirAccess)
                                                  name:SHOW_GET_DIR_ACCESS
                                                object:nil];
-    [[NSNotificationCenter defaultCenter] addObserver:self
-                                             selector:@selector(updateShowToolBtnState:)
-                                                 name:UPDATE_SHOW_TOOL_VIEW_BTN_STATE
-                                               object:nil];
-    [[NSNotificationCenter defaultCenter] addObserver:self
-                                             selector:@selector(backAction)
-                                                 name:LM_FILE_MOVE_DID_START_NOTIFICATION
-                                               object:nil];
-
-    [[NSDistributedNotificationCenter defaultCenter] addObserver:self
-                                                        selector:@selector(removeTipIcon)
-                                                            name:@"kLEMON_MONITOR_CLICK_HAPPY_BIR"
-                                                          object:nil];
-    
-    [[NSNotificationCenter defaultCenter] addObserver:self
-                                             selector:@selector(networkChange:)
-                                                 name:@"K_Curent_NetWork"
-                                               object:nil];
-    
     //    [self.startScanBtn setEnabled:NO];
     dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_HIGH, 0), ^{
         // 解析XML
@@ -370,12 +272,6 @@
     });
     
     [[LMCleanerDataCenter shareInstance] getCleanShowModelByTimeInterval:[[NSDate date] timeIntervalSince1970]];
-}
-
-- (void)removeTipIcon {
-    if (self.finishImageView) {
-        [self.finishImageView removeFromSuperview];
-    }
 }
 
 -(void)viewWillAppear{
@@ -411,35 +307,9 @@
     [self setProgressViewStyle];
     [self.scanPathLabel setLineBreakMode:NSLineBreakByTruncatingMiddle];
     [self.scanPathLabel setStringValue:@""];
-    if ([McCoreFunction isAppStoreVersion]){
-        //查看用户是否给予了用户主目录的权限
-        NSString *userPath = [NSString getUserHomePath];
-        isUserGiveHomePathPermission = [[LMBookMark defaultShareBookmark] accessingSecurityScopedResourceWithFilePath:userPath];
-        if (!isUserGiveHomePathPermission) {
-            [self.startScanBtn setTitle:LMLocalizedSelfBundleString(@"获取权限", nil) withColor:[NSColor whiteColor]];
-            [self.showToolBtn setHidden:YES];
-        }else{
-            if ([McCoreFunction isAppStoreVersion]) {//老用户升级 托盘权限的问题
-                NSString *userPath = [NSString getUserHomePath];
-                NSURL *fileURL = [NSURL fileURLWithPath:userPath];
-                
-                NSError *error;
-                NSData *bookmarkData = [fileURL bookmarkDataWithOptions:NSURLBookmarkCreationSecurityScopeAllowOnlyReadAccess
-                                         includingResourceValuesForKeys:nil
-                                                          relativeToURL:nil
-                                                                  error:&error];
-                if (bookmarkData != nil) {
-                    [LemonSuiteUserDefaults putData:bookmarkData withKey:userPath];
-                }
-            }
-        }
-        [self.mainViewDescLabel setStringValue:LMLocalizedSelfBundleString(@"欢迎使用 Lemon Cleaner Lite", nil)];
-    }else{
-        [self.mainViewDescLabel setStringValue:LMLocalizedSelfBundleString(@"欢迎使用 Lemon Cleaner", nil)];
-    }
+    [self.mainViewDescLabel setStringValue:LMLocalizedSelfBundleString(@"欢迎使用 Lemon Cleaner", nil)];
     
     //main imageview add gesture
-    [(NSButtonCell *)self.showToolBtn.cell setHighlightsBy:NSNoCellMask];
     [self setTitleColorForTextField:self.mainViewTitleLabel];
     [self.mainViewDescLabel setTextColor:[NSColor colorWithHex:0x94979B]];
     NSClickGestureRecognizer *clickGes = [[NSClickGestureRecognizer alloc] initWithTarget:self action:@selector(clickMainPic)];
@@ -479,89 +349,8 @@
     //    ges.numberOfClicksRequired = 1;
     //    [_backToMainBtn addGestureRecognizer:ges];
     
-    self.guideView.hidden = YES;
     
     [self setLightLabelFont];
-    
-    
-
-    BOOL appearTip = [[NSUserDefaults standardUserDefaults] boolForKey:CLOSE_TIP_505_ACTIVITY];
-    if (appearTip == YES) {
-        return;
-    }
-
-    // 如果进入过活动 则不显示文案
-    BOOL didEnterWeb = [[NSUserDefaults standardUserDefaults] boolForKey:kLemonUserDidEnterWeb_505];
-    int width = 20;
-    if(didEnterWeb) {
-        width = 0;
-    }
-    // 三周年活动入口
-    NSTextField *happyBirText = [[NSTextField alloc] initWithFrame:NSMakeRect(31, 13, width, 18)];
-    happyBirText.stringValue = @"   一封新春简信";
-    happyBirText.wantsLayer = YES;
-    happyBirText.editable = NO;
-    happyBirText.alignment = NSTextAlignmentCenter;
-    happyBirText.lineBreakMode = NSLineBreakByTruncatingHead;
-    happyBirText.font = [NSFont systemFontOfSize:12];
-//    [happyBirText setTextColor:[NSColor colorWithHex:0x28283C]];
-    happyBirText.backgroundColor = [NSColor colorWithRed:0.783 green:0.794 blue:0.817 alpha:0.2];
-    //[NSColor colorWithHex:0xCAC8D6];
-    happyBirText.layer.cornerRadius = 9.0;
-    happyBirText.bordered = NO;
-    self.happyBirText = happyBirText;
-    [self.mainView addSubview:happyBirText];
-    
-    NSImageView *backImageView = [[NSImageView alloc] init];
-    NSImage *image = [NSImage imageNamed:@"bg_circle" withClass:self.class];
-    backImageView.image = image;
-    self.iconBackImageView = backImageView;
-    [self.mainView addSubview:self.iconBackImageView];
-    [self.iconBackImageView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.height.width.mas_equalTo(40);
-        make.left.equalTo(self.mainView).offset(11);
-        make.bottom.equalTo(self.mainView).offset(-10);
-    }];
-    
-    QMButton *happyBirthBtn = [[QMButton alloc]init];
-    happyBirthBtn.handCursor = YES;
-    [happyBirthBtn setButtonType:NSMomentaryLightButton];
-    [happyBirthBtn.cell setImageScaling:NSImageScaleAxesIndependently];
-    happyBirthBtn.image = [NSImage imageNamed:@"happyNewYear" withClass:self.class];
-    
-    [(NSButtonCell *)happyBirthBtn.cell setHighlightsBy:NSContentsCellMask];
-    happyBirthBtn.alternateImage = [NSImage imageNamed:@"happyNewYear"];
-    happyBirthBtn.frame = NSMakeRect(0, 0, 40, 40);
-    happyBirthBtn.wantsLayer = YES;
-    [happyBirthBtn setBordered:NO];
-    happyBirthBtn.layer.backgroundColor = [NSColor clearColor].CGColor;
-    happyBirthBtn.state = NSControlStateValueOff;
-    self.happyBirthBtn = happyBirthBtn;
-    [self.mainView addSubview:happyBirthBtn];
-    [happyBirthBtn mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.height.width.mas_equalTo(40);
-        make.left.equalTo(self.mainView).offset(11);
-        make.bottom.equalTo(self.mainView).offset(-10);
-    }];
-    
-    LMMaskView *activityMask = [[LMMaskView alloc] initWithFrame:NSMakeRect(0, 0, 40, 40)];
-    activityMask.wantsLayer = YES;
-    activityMask.layer.backgroundColor = [NSColor clearColor].CGColor;
-    activityMask.mouseDelegate = self;
-    self.activityMask = activityMask;
-    [self.mainView addSubview:self.activityMask];
-    [self.activityMask mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.left.right.top.bottom.equalTo(happyBirthBtn);
-    }];
-    
-}
-- (void)viewWillLayout {
-    [super viewWillLayout];
-    if([self isDarkMode]) {
-        self.maskBlurView.layer.backgroundColor = [[NSColor colorWithHex:0x2C2E41] colorWithAlphaComponent:1].CGColor;
-    } else {
-        self.maskBlurView.layer.backgroundColor = [[NSColor whiteColor] colorWithAlphaComponent:1].CGColor;
-    }
 }
 
 - (Boolean)isDarkMode {
@@ -574,170 +363,12 @@
     return false;
 }
 
-- (void)maskViewDidMoveIn {
-    [self.startScanBtn setEnabled:NO];
-    [self viewNeedHidden:YES];
-    if(self.activityCard) {
-        [self.activityCard removeFromSuperview];
-    }
-    if(self.blurView) {
-        [self.blurView removeFromSuperview];
-    }
-    
-    LMGSView *maskBlurView =  [[LMGSView alloc] init];
-    maskBlurView.wantsLayer = YES;
-    maskBlurView.layer.cornerRadius = 14;
-    maskBlurView.layer.masksToBounds = YES;
-    maskBlurView.alphaValue = 0.1;
-    maskBlurView.mouseDelegate = self;
-    if([self isDarkMode]) {
-        maskBlurView.layer.backgroundColor = [[NSColor colorWithHex:0x2C2E41] colorWithAlphaComponent:1].CGColor;
-    } else {
-        maskBlurView.layer.backgroundColor = [[NSColor whiteColor] colorWithAlphaComponent:1].CGColor;
-    }
-
-    self.maskBlurView = maskBlurView;
-    [self.mainView addSubview:maskBlurView];
-    [maskBlurView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.height.mas_equalTo(145);
-        make.width.mas_equalTo(260);
-        make.left.equalTo(self.mainView).offset(11);
-        make.bottom.equalTo(self.mainView).offset(-10);
-    }];
-    
-    NSView *blurView =  [[NSView alloc] init];
-    blurView.wantsLayer = YES;
-    blurView.layer.cornerRadius = 14;
-    blurView.layer.masksToBounds = YES;
-    blurView.alphaValue = 0.1;
-    blurView.layer.backgroundColor = [NSColor clearColor].CGColor;
-    self.blurView = blurView;
-    [self.mainView addSubview:self.blurView];
-    [self.blurView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.height.mas_equalTo(145);
-        make.width.mas_equalTo(260);
-        make.left.equalTo(self.mainView).offset(11);
-        make.bottom.equalTo(self.mainView).offset(-10);
-    }];
-    
-    NSButton *activityCard = [[NSButton alloc] init];
-    [activityCard setImage:[NSImage imageNamed:@"activityCard" withClass:self.class]];
-    activityCard.wantsLayer = YES;
-    [(NSButtonCell*)activityCard.cell setHighlightsBy:NSNoCellMask];
-    [activityCard setBordered:NO];
-    activityCard.layer.cornerRadius = 14;
-    activityCard.layer.masksToBounds = YES;
-    self.activityCard = activityCard;
-    [self.blurView addSubview:self.activityCard];
-    [self.activityCard mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.height.mas_equalTo(145);
-        make.width.mas_equalTo(260);
-        make.left.equalTo(self.mainView).offset(11);
-        make.bottom.equalTo(self.mainView).offset(-10);
-    }];
-    
-    QMButton *tipButton = [[QMButton alloc] init];
-    tipButton.handCursor = YES;
-    [tipButton setTitle:@"不再提示" withColor:[NSColor colorWithHex:0x989A9E]];
-    [(NSButtonCell*)tipButton.cell setHighlightsBy:NSNoCellMask];
-    [tipButton setFont:[NSFont systemFontOfSize:10.0]];
-    [tipButton setBordered:NO];
-    tipButton.wantsLayer = YES;
-    tipButton.layer.backgroundColor = [NSColor clearColor].CGColor;
-    [tipButton setTarget:self];
-    [tipButton setAction:@selector(tipBtn)];
-    [self.blurView addSubview:tipButton];
-    [tipButton mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.height.mas_equalTo(12);
-        make.width.mas_equalTo(50);
-        make.right.equalTo(self.blurView).offset(-10);
-        make.top.equalTo(self.blurView).offset(10);
-    }];
-
-    //
-    QMButton *activityButton = [[QMButton alloc] init];
-    activityButton.handCursor = YES;
-    [activityButton setImage:[NSImage imageNamed:@"activityButton" withClass:self.class]];
-    activityButton.wantsLayer = YES;
-    [(NSButtonCell*)activityButton.cell setHighlightsBy:NSNoCellMask];
-    [activityButton setBordered:NO];
-    activityButton.layer.cornerRadius = 4;
-    activityButton.layer.masksToBounds = YES;
-    [activityButton setTarget:self];
-    [activityButton setAction:@selector(activityBtn)];
-    self.activityButton = activityButton;
-    [self.blurView addSubview:self.activityButton];
-    [self.activityButton mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.height.mas_equalTo(25);
-        make.width.mas_equalTo(52);
-        make.left.equalTo(self.blurView).offset(20);
-        make.bottom.equalTo(self.blurView).offset(-16);
-    }];
-    
-//    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.01 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-        [NSAnimationContext runAnimationGroup:^(NSAnimationContext *context){
-            context.duration = 1.0;
-            context.allowsImplicitAnimation = YES;
-            maskBlurView.animator.alphaValue = 1;
-            blurView.animator.alphaValue = 1;
-        } completionHandler:^{
-            
-        }];
-//    });
-    
-}
-
-- (void)activityBtn {
-    NSURL *url = [NSURL URLWithString:@"https://mp.weixin.qq.com/s?__biz=MzI5ODU3NjMzNA==&mid=2247483760&idx=1&sn=1da64b403075f9ba84cb6b349e0951dc&chksm=eca2f1d1dbd578c7badd2e68b9325a329ccf70cd28137c11b475bca5da7c17c90bb89166df7c#rd"];
-    [[NSWorkspace sharedWorkspace] openURL:url];
-}
-
-- (void)tipBtn {
-    [self.startScanBtn setEnabled:YES];
-    [[NSUserDefaults standardUserDefaults] setBool:YES forKey:CLOSE_TIP_505_ACTIVITY];
-    [self viewNeedHidden:YES];
-    if(self.activityCard) {
-        [self.activityCard removeFromSuperview];
-    }
-    if(self.blurView) {
-        [self.blurView removeFromSuperview];
-    }
-    if(self.maskBlurView) {
-        [self.maskBlurView removeFromSuperview];
-    }
-}
-
-- (void)maskViewDidMoveOut {
-   
-}
-
-- (void)GSViewDidMoveIn {
-    
-}
-
-- (void)GSViewDidMoveOut {
-    [self.startScanBtn setEnabled:YES];
-    if(![[NSUserDefaults standardUserDefaults] boolForKey:CLOSE_TIP_505_ACTIVITY]) {
-        [self viewNeedHidden:NO];
-    }
-}
-
-- (void)viewNeedHidden:(BOOL)hidden {
-    self.happyBirText.hidden = hidden;
-    self.iconBackImageView.hidden = hidden;
-    self.happyBirthBtn.hidden = hidden;
-    self.activityMask.hidden = hidden;
-    self.maskBlurView.hidden = hidden;
-}
-
 #pragma mark -- 控件初始化
 -(void)initViewText{
     [self.startScanBtn setTitle:LMLocalizedSelfBundleString(@"开始扫描", nil) withColor:[NSColor whiteColor]];
     [self.mainViewTitleLabel setStringValue:LMLocalizedSelfBundleString(@"畅快清理，清爽一下", nil)];
     [self.noResultTipLabel setStringValue:LMLocalizedSelfBundleString(@"请继续保持良好的使用习惯哦～", nil)];
     [self.showBIgBtn setTitle:LMLocalizedSelfBundleString(@"详情", nil)];
-    [self.guideDescLabel1 setStringValue:LMLocalizedSelfBundleString(@"点击“详情”按钮即可展开大界面，查", nil)];
-    [self.guideDescLabel2 setStringValue:LMLocalizedSelfBundleString(@"看垃圾的具体分类和详细信息哦～", nil)];
     [self.scanDetailBtn setTitle:LMLocalizedSelfBundleString(@"详情", nil)];
 }
 
@@ -762,8 +393,6 @@
     [_resultTipLabel setFont:[NSFontHelper getLightSystemFont:14]];
     [_noResultTipLabel setFont:[NSFontHelper getLightSystemFont:16]];
     [_showBIgBtn setFont:[NSFontHelper getLightSystemFont:12]];
-    [_guideDescLabel1 setFont:[NSFontHelper getLightSystemFont:14]];
-    [_guideDescLabel2 setFont:[NSFontHelper getLightSystemFont:14]];
 }
 
 #pragma mark -- view update
@@ -1045,7 +674,6 @@
                 
             }else if (lastCleanStatus == CleanStatusCleanResult){
                 dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-                    [RatingUtils recordCleanTrashFinishAction];
                     [[NSNotificationCenter defaultCenter] postNotificationName:MAS_CLEAN_TRASH_FINISH object:nil];
                     
                 });
@@ -1101,25 +729,6 @@
                 
                 [self setResultCircleImageViewProgress];
                 [self.backToMainBtn setHidden:NO];
-                
-                //是否展示引导动画
-                BOOL guideHasShown = [SharedPrefrenceManager getBool:GUIDE_HAS_SHOWN];
-                if(!guideHasShown) {
-                    [SharedPrefrenceManager putBool:YES withKey:GUIDE_HAS_SHOWN];
-                    _isShowGuide = YES;
-                    self.resultBtn.enabled = NO;
-                    if(!_guideTimer) {
-                        _isBubbleShown = NO;
-                        _guideCount = 0;
-                        self.guideView.hidden = NO;
-                        [[NSNotificationCenter defaultCenter] postNotificationName:@"lemon_guide_did_show" object:nil];
-                        _guideTimer = [NSTimer scheduledTimerWithTimeInterval:1.0/30
-                                                                       target:self
-                                                                     selector:@selector(_refreshGuide)
-                                                                     userInfo:nil
-                                                                      repeats:YES];
-                    }
-                }
             }else if (self.cleanStatus == CleanStatusScanNoResult){
                 [self.resultBtn setTitle:LMLocalizedSelfBundleString(@"完成", nil) withColor:[NSColor whiteColor]];
                 //                [self.resultTitleLabel setTextColor:[NSColor colorWithHex:0x00DB99]];
@@ -1187,53 +796,6 @@
         default:
             break;
     }
-}
-
-- (void)_refreshGuide {
-    int arrowIdx = _guideCount % kGuideArrowCount;
-    NSString* arrowName = [NSString stringWithFormat:kGuideArrowString,arrowIdx];
-    if (@available(macOS 15.0, *)) {
-        if ( arrowIdx < kGuideArrowUnloadLessIndex || arrowIdx > kGuideArrowUnloadMoreIndex ) {
-            [self.arrowImageView setImage:nil];
-        } else {
-            [self.arrowImageView setImage:[bundle imageForResource:arrowName]];
-        }
-    } else {
-        [self.arrowImageView setImage:[bundle imageForResource:arrowName]];
-    }
-    
-    if(!_isBubbleShown) {
-        int bubbleIdx = _guideCount % kGuideBubbleCount;
-        NSString* bubbleName = [NSString stringWithFormat:kGuideBubbleString,bubbleIdx];
-        if (@available(macOS 15.0, *)) {
-            if ( bubbleIdx < kGuideBubbleUnloadLessIndex || bubbleIdx > kGuideBubbleUnloadMoreIndex ) {
-                [self.bubbleImageView setImage:nil];
-            } else {
-                [self.bubbleImageView setImage:[bundle imageForResource:bubbleName]];
-            }
-        } else {
-            [self.bubbleImageView setImage:[bundle imageForResource:bubbleName]];
-        }
-        if(bubbleIdx == kGuideBubbleCount - 1)
-            _isBubbleShown = YES;
-    } else {
-        self.bubbleImageView.hidden = YES;
-    }
-    
-    _guideCount++;
-    if(_guideCount >= kGuideAnimateCount)
-        _guideCount = 0;
-}
-
-- (void)_closeGuideIfNeeded {
-    if(!_isShowGuide)
-        return;
-    _isShowGuide = NO;
-    self.resultBtn.enabled = YES;
-    self.guideView.hidden = YES;
-    [[NSNotificationCenter defaultCenter] postNotificationName:@"lemon_guide_did_close" object:nil];
-    [_guideTimer invalidate];
-    _guideTimer = nil;
 }
 
 -(QMCategoryItem *)getCategoryItemById:(NSString *)cateId{
@@ -1365,37 +927,11 @@
     //reset animate view state
     [self removeAllAnimate];
     
-    CGPoint oldOrigin = self.view.window.frame.origin;
-    CGPoint newOrigin = (viewToShow != &_isAnimateToShowBigCleanView) ? [MacDeviceHelper getScreenOriginSmall:oldOrigin] : [MacDeviceHelper getScreenOriginBig:oldOrigin];
-    CGSize size = self.view.window.frame.size;
-    if(!isReverse && oldOrigin.x != newOrigin.x) {
-        __weak __typeof(self) weakSelf = self;
-        [NSAnimationContext runAnimationGroup:^(NSAnimationContext *context) {
-            [context setDuration:0.3];
-            __strong __typeof(weakSelf) strongSelf = weakSelf;
-            if(strongSelf) {
-                //窗口移动动画，也需要设置_isAnimating
-                strongSelf->_isAnimating = 1;
-                [[strongSelf.view.window animator] setFrame:NSMakeRect(newOrigin.x, newOrigin.y, size.width, size.height) display:YES];
-            }
-        } completionHandler:^{
-            __strong __typeof(weakSelf) strongSelf = weakSelf;
-            if(strongSelf) {
-                strongSelf->_isAnimating = 0;
-                if(isInSamll)
-                    [strongSelf showAnimateInSmallReverseLogic:isReverse viewToShow:viewToShow];
-                else
-                    [strongSelf showAnimateReverseLogic:isReverse viewToShow:viewToShow];
-            }
-        }];
-    } else {
-        if(isInSamll)
-            [self showAnimateInSmallReverseLogic:isReverse viewToShow:viewToShow];
-        else
-            [self showAnimateReverseLogic:isReverse viewToShow:viewToShow];
-    }
+    if(isInSamll)
+        [self showAnimateInSmallReverseLogic:isReverse viewToShow:viewToShow];
+    else
+        [self showAnimateReverseLogic:isReverse viewToShow:viewToShow];
 }
-//showAnimateReverse原本逻辑，等窗口移动后再执行（added by levey）
 //大小界面切换
 - (void)showAnimateReverseLogic:(BOOL)isReverse viewToShow:(NSInteger*)viewToShow {
     if(self.cleanStatus == CleanStatusFirst|| self.cleanStatus == CleanStatusMainPage) {
@@ -1644,21 +1180,6 @@
         }
     }
     
-    if(_isAnimateToShowScanView > 0) {
-        _isAnimateToShowScanView--;
-        if(!_isAnimateToShowScanView) {
-            //转场界面
-            CleanStatus cleanStatus = self.cleanStatus;
-            self.cleanStatus = CleanStatusScanProgress;
-            [self reArrangeContentView:cleanStatus];
-            //如果当前显示了toolView,在startScan:(id)sender方法中已经通知清理，不需要再次清理，只需要开启动画
-            if(!self->_isCloseToolView){
-                [self notifyToStartScan];
-            }
-            [self showAnimateReverse:YES viewToShow:nil isInSamll:YES];
-        }
-    }
-    
     if(_isAnimateToShowMainView > 0) {
         _isAnimateToShowMainView--;
         if(!_isAnimateToShowMainView) {
@@ -1729,11 +1250,6 @@
 #pragma mark-
 #pragma mark btn action
 
-- (void)networkChange:(NSNotification *)notif {
-    NSDictionary *userInfo = [notif userInfo];
-    self.networkType = [[userInfo objectForKey:@"network"] integerValue];
-}
-
 -(IBAction)back:(id)sender{
     [self backAction];
 }
@@ -1741,7 +1257,6 @@
 - (void)backAction {
     if(_isAnimating) return;
     [self reParseTheXml];
-    [self _closeGuideIfNeeded];
     
     //获取一次当前授权状态
     [[LMCleanerDataCenter shareInstance] setAuthStatus:[QMFullDiskAccessManager getFullDiskAuthorationStatus]];
@@ -1754,37 +1269,13 @@
     [self startScan:nil];
 }
 
-- (IBAction)showToolView:(id)sender {
-    //    [sender setEnabled:NO];
-    if(_isAnimating) return;
-    if (_canClickShowToolViewBtn) {
-        _canClickShowToolViewBtn = NO;
-        [self setShowToolBtnState];
-        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.6 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-            self->_canClickShowToolViewBtn = YES;
-        });
+- (NSDate *)bootTime {
+    struct timeval value = {0};
+    size_t size = sizeof(value);
+    if (sysctlbyname("kern.boottime", &value, &size, NULL, 0) != 0 || value.tv_sec == 0) {
+        return nil;
     }
-}
-
-#pragma mark -- LMFileMoveIntroduceVCDelegate
-- (QMBaseWindowController *)getWindowControllerByClassname:(NSString *)className{
-    QMBaseWindowController *controller = nil;
-    
-    controller = [[LemonVCModel shareInstance].toolConMap objectForKey:className];
-    if (controller == nil) {
-        controller = [[NSClassFromString(className) alloc] init];
-        if ([controller isKindOfClass:[QMBaseWindowController class]]) {
-            ((QMBaseWindowController*)controller).delegate = self;
-        }
-        [[LemonVCModel shareInstance].toolConMap setValue:controller forKey:className];
-    }
-    return controller;
-}
-
-- (void)fileMoveIntroduceVCDidStart {
-    QMBaseWindowController *controller = [self getWindowControllerByClassname:@"LMFileMoveWnController"];
-    [controller showWindow:self];
-    [controller setWindowCenterPositon:[self getCenterPoint]];
+    return [NSDate dateWithTimeIntervalSince1970:value.tv_sec];
 }
 
 - (IBAction)startScan:(id)sender {
@@ -1792,20 +1283,13 @@
         NSInteger count = [[NSUserDefaults standardUserDefaults] integerForKey:kLMFullAccessDisplayAfterInstallation_Count];
         [[NSUserDefaults standardUserDefaults] setInteger:++count forKey:kLMFullAccessDisplayAfterInstallation_Count];
         
-        McSystemInfo *systemInfo = [[McSystemInfo alloc] init];
-        NSDate *currentBootTime = [systemInfo UpdateBootTime];
+        NSDate *currentBootTime = [self bootTime];
         [[NSUserDefaults standardUserDefaults] setObject:currentBootTime forKey:kLMFullAccessDisplayAfterInstallation_LastBootTime];
         
         [self showFullDiskPrivacySettingPage];
         return;
     }
     
-    if ([McCoreFunction isAppStoreVersion]){
-        if (!isUserGiveHomePathPermission) {
-            [self showOpenPanelGetPermission];
-            return;
-        }
-    }
     NSLog(@"small start scan");
     if(_isAnimating) return;
     //    if ([_categoryArray count] == 0) {
@@ -1821,39 +1305,27 @@
     //还原现场
     _scanFileNums = 0;
     _startTimeInterval = [[NSDate date] timeIntervalSince1970];
-    //    if (_isCloseToolView) {
-    //        [self setShowToolBtnState];
-    //    }
     [[LMCleanerDataCenter shareInstance] setTotalSelectSize:0];
     [[LMCleanerDataCenter shareInstance] setTotalSelectSize:0];
     [[LMCleanerDataCenter shareInstance] setProgressValues:0];
     NSUInteger timeInterval = [[NSDate date] timeIntervalSince1970];
     [[LMCleanerDataCenter shareInstance] setStartScanTime:timeInterval];
     
-    //如果当前展示的是大界面，则跳转到清理详情页
-    if(self->_isCloseToolView){
-        self.cleanStatus = CleanStatusScanProgress;
-        [self notifyToStartScan];
-        [self showBigCleanViewNotUIAction];
-    }
-    //开始扫描展示切换动画（added by levey）
-    [self showAnimateReverse:NO viewToShow:&_isAnimateToShowScanView isInSamll:YES];
+    //左侧切到扫描进度，同时打开清理详情页
+    CleanStatus lastStatus = self.cleanStatus;
+    self.cleanStatus = CleanStatusScanProgress;
+    [self reArrangeContentView:lastStatus];
+    [self notifyToStartScan];
+    [self showBigCleanViewNotUIAction];
 }
 
 - (IBAction)showScanDetail:(id)sender {
     if(_isAnimating) return;
     [self showBigCleanView:sender];
-    
-    //扫描过程中打开大界面，后面返回也不需要出现引导
-    BOOL guideHasShown = [SharedPrefrenceManager getBool:GUIDE_HAS_SHOWN];
-    if(!guideHasShown) {
-        [SharedPrefrenceManager putBool:YES withKey:GUIDE_HAS_SHOWN];
-    }
 }
 
 - (IBAction)showBigCleanView:(id)sender {
     if(_isAnimating) return;
-    [self _closeGuideIfNeeded];
     
     //展示大界面时显示切换动画（added by levey）
     [self showAnimateReverse:NO viewToShow:&_isAnimateToShowBigCleanView isInSamll:YES];
@@ -1953,48 +1425,7 @@
     }
 }
 
-- (IBAction)closeGuide:(id)sender {
-    if(_isAnimating) return;
-    [self _closeGuideIfNeeded];
-}
-
 #pragma mark - function
--(void)setShowToolBtnState{
-    [self.showToolBtn setImage:[NSImage imageNamed:@"open_tool_image_mid_state" withClass:self.class]];
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.04 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-        NSMutableDictionary *userInfo = [[NSMutableDictionary alloc] init];
-        if (!self->_isCloseToolView) {
-            [userInfo setValue:OPEN_TOOL_VIEW forKey:@"flag"];
-            [self.showToolBtn setImage:[NSImage imageNamed:@"open_tool_image_open_state" withClass:self.class]];
-        }else{
-            [userInfo setValue:CLOSE_TOOL_VIEW forKey:@"flag"];
-            [self.showToolBtn setImage:[NSImage imageNamed:@"open_tool_image_close_state" withClass:self.class]];
-        }
-        self->_isCloseToolView = !self->_isCloseToolView;
-        [[NSNotificationCenter defaultCenter] postNotificationName:SHOW_OR_CLOSE_TOOL_VIEW object:nil userInfo:userInfo];
-        [SharedPrefrenceManager putBool:self->_isCloseToolView withKey:IS_SHOW_BIG_VIEW];
-    });
-}
-
--(void)updateShowToolBtnState:(NSNotification *)notify{
-    NSDictionary *userInfo = notify.userInfo;
-    BOOL state = [userInfo[K_SHOW_TOOL_VIEW_BTN_STATE] boolValue];
-    [self setShowToolBtnWithOpenState:state];
-}
-
-//设置showToolBtn的状态，使用场景：初始化、从大界面切换回小界面
-//state: YES  展示大界面
--(void)setShowToolBtnWithOpenState:(BOOL)state{
-    if(state){
-        [self.showToolBtn setImage:[NSImage imageNamed:@"open_tool_image_open_state" withClass:self.class]];
-        self->_isCloseToolView = YES;
-    }else{
-        [self.showToolBtn setImage:[NSImage imageNamed:@"open_tool_image_close_state" withClass:self.class]];
-        self->_isCloseToolView = NO;
-    }
-    [SharedPrefrenceManager putBool:state withKey:IS_SHOW_BIG_VIEW];
-}
-
 -(void)showOpenPanelGetPermission{
     NSString *userPath = [NSString getUserHomePath];
     NSLog(@"userpath = %@", userPath);
@@ -2021,7 +1452,6 @@
                 if ([path isEqualToString:userPath]) {
                     strongSelf->isUserGiveHomePathPermission = YES;
                     [strongSelf.startScanBtn setTitle:LMLocalizedSelfBundleString(@"开始扫描", nil) withColor:[NSColor whiteColor]];
-                    [strongSelf.showToolBtn setHidden:NO];
                     [[LMBookMark defaultShareBookmark] saveBookmarkWithFilePath:path];
                     
                     NSURL *fileURL = [NSURL fileURLWithPath:userPath];
@@ -2064,8 +1494,7 @@
         }
     
         NSDate *lastBootTime = [[NSUserDefaults standardUserDefaults] objectForKey:kLMFullAccessDisplayAfterInstallation_LastBootTime];
-        McSystemInfo *systemInfo = [[McSystemInfo alloc] init];
-        NSDate *currentBootTime = [systemInfo UpdateBootTime];
+        NSDate *currentBootTime = [self bootTime];
         
         /// 上次开机时间和本次开机时间相同
         if ([lastBootTime isEqualToDate:currentBootTime]) {
@@ -2279,7 +1708,6 @@
 
 - (void)scanCategoryAllDidEnd:(long long)num {
     NSLog(@"small all did end");
-    self.fileMoveTotalNum = num;
     [[LMCleanerDataCenter shareInstance] setIsScanning:NO];
     [[NSNotificationCenter defaultCenter] postNotificationName:SCAN_DID_END object:nil];
     _scanTime = [[NSDate date] timeIntervalSince1970] - _startTimeInterval;

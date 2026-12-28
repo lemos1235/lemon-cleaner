@@ -8,14 +8,6 @@
 
 #include "ExecuteCmdHelper.h"
 
-NSString* executeCmdAndGetResult(NSString *cmd)
-{
-    if (cmd.length == 0) {
-        return nil;
-    }
-    return executeLaunchPathAndGetResult(@"/bin/bash", @[@"-c", cmd]);
-}
-
 NSString* executeLaunchPathAndGetResult(NSString *launchPath, NSArray<NSString *> *arguments)
 {
     if (launchPath.length == 0 || arguments == nil) {

@@ -35,8 +35,6 @@ TODO: Add long description of the pod here.
   s.resources = ['LemonPrivacyClean/Assets/**/*']
 
   s.public_header_files = 'LemonPrivacyClean/Classes/Controller/PrivacyWindowController.h'
-
-  s.dependency 'AFNetworking', '3.2.1'
   s.dependency "Masonry", '1.1.0'
   s.dependency 'FMDB', '2.7.5'
   s.dependency "QMCoreFunction"

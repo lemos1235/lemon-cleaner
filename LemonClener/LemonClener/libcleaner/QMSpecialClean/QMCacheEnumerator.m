@@ -107,27 +107,25 @@
         [self.containerCacheArr removeObjectsInArray:removeArr];
     }
     
-    if (![McCoreFunction isAppStoreVersion]) {
-        //temp数据
-        QMFilterItem *libsystemItem = [fileterDic objectForKey:@"75"];
-        NSString *libsystemString = libsystemItem.value;
-        actionItem = [self getCacheActionItemWithPath:@"SystemTempDir" andScanFilters:libsystemString type:kXMLKeySpecial];
-        filterParse = [[QMFilterParse alloc] initFilterDict:fileterDic];
-        self.tempCacheArr = [[QMSafeMutableArray alloc] initWithArray:[filterParse enumeratorAtFilePath:actionItem]];
-        removeArr = [NSMutableArray new];
-        NSArray *tempCacheArr_copy = self.tempCacheArr.copy;
-        for (NSString *path in tempCacheArr_copy) {
-            NSString *component = [path lastPathComponent];
-            if (![component containsString:@"."]) {
-                [removeArr addObject:path];
-            }
-            if ([component containsString:@"Extension"]) {
-                [removeArr addObject:path];
-            }
+    //temp数据
+    QMFilterItem *libsystemItem = [fileterDic objectForKey:@"75"];
+    NSString *libsystemString = libsystemItem.value;
+    actionItem = [self getCacheActionItemWithPath:@"SystemTempDir" andScanFilters:libsystemString type:kXMLKeySpecial];
+    filterParse = [[QMFilterParse alloc] initFilterDict:fileterDic];
+    self.tempCacheArr = [[QMSafeMutableArray alloc] initWithArray:[filterParse enumeratorAtFilePath:actionItem]];
+    removeArr = [NSMutableArray new];
+    NSArray *tempCacheArr_copy = self.tempCacheArr.copy;
+    for (NSString *path in tempCacheArr_copy) {
+        NSString *component = [path lastPathComponent];
+        if (![component containsString:@"."]) {
+            [removeArr addObject:path];
         }
-        if ([removeArr count] != 0) {
-            [self.tempCacheArr removeObjectsInArray:removeArr];
+        if ([component containsString:@"Extension"]) {
+            [removeArr addObject:path];
         }
+    }
+    if ([removeArr count] != 0) {
+        [self.tempCacheArr removeObjectsInArray:removeArr];
     }
 }
 

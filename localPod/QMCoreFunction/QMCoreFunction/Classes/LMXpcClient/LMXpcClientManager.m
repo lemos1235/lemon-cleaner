@@ -8,15 +8,11 @@
 
 #import "LMXpcClientManager.h"
 #import "LMDaemonXPCProtocol.h"
-#import "LMLemonXPCClient.h"
-#import "LMMonitorXPCClient.h"
 #import "LMDaemonStartupHelper.h"
 
 @interface LMXpcClientManager ()
 
 @property (nonatomic, strong, readwrite) NSXPCConnection *connectionToService;
-@property (nonatomic, strong, readwrite) LMLemonXPCClient *lemonDelegate;
-@property (nonatomic, strong, readwrite) LMMonitorXPCClient *monitorDelegate;
 @property (nonatomic, strong, readwrite) dispatch_semaphore_t async_semaphore_3;
 @property (nonatomic, assign) BOOL isWantRetryDaemonActive;
 @end
@@ -40,10 +36,6 @@
     self = [super init];
     if (self)
     {
-        _strLemonName = @"Tencent Lemon";
-        _strLemonMonitorName = @"LemonMonitor";
-        _lemonDelegate = [LMLemonXPCClient new];
-        _monitorDelegate = [LMMonitorXPCClient new];
         self.async_semaphore_3 = dispatch_semaphore_create(3);
 
         self.isWantRetryDaemonActive = YES;
@@ -58,13 +50,6 @@
             //_connectionToService = [[NSXPCConnection alloc] initWithServiceName:@"com.tencent.TestAgrent"];
             _connectionToService = [[NSXPCConnection alloc] initWithMachServiceName:@"com.tencent.LemonDaemon" options:NSXPCConnectionPrivileged];
             _connectionToService.remoteObjectInterface = [NSXPCInterface interfaceWithProtocol:@protocol(LMDaemonXPCProtocol)];
-            if ([[[NSProcessInfo processInfo] processName] containsString:_strLemonName]) {
-                _connectionToService.exportedInterface = [NSXPCInterface interfaceWithProtocol:@protocol(LMLemonXPCProtocol)];
-                _connectionToService.exportedObject = _lemonDelegate;
-            } else if ([[[NSProcessInfo processInfo] processName] containsString:_strLemonMonitorName]) {
-                _connectionToService.exportedInterface = [NSXPCInterface interfaceWithProtocol:@protocol(LMMonitorXPCProtocol)];
-                _connectionToService.exportedObject = _monitorDelegate;
-            }
             __weak typeof(self) weakSelf = self;
             // invalid xpc connection must to rebuid connection
             _connectionToService.invalidationHandler =
@@ -72,6 +57,8 @@
                 __strong typeof(weakSelf) strongSelf = weakSelf;
                 if (strongSelf){
                     strongSelf->_connectionToService = nil;
+#ifndef DEBUG
+                    // 守护进程只接受安装时登记的那个 App，Debug 包被拒绝是正常的，提权重新加载也没有用
                     if (strongSelf.isWantRetryDaemonActive) {
                         [[LMDaemonStartupHelper shareInstance] activeDaemon];
                         strongSelf.isWantRetryDaemonActive = NO;
@@ -79,6 +66,7 @@
                             strongSelf.isWantRetryDaemonActive = YES;
                         });
                     }
+#endif
                 }
                 NSLog(@"Lemon corefuction xpc connection has been invalidated");
             };

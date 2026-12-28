@@ -48,18 +48,10 @@
     NSString * currentVersion = nil;
     NSData * currentXMLData = nil;
     
-    if ([McCoreFunction isAppStoreVersion]) {
-        if([LanguageHelper getCurrentSystemLanguageType] == SystemLanguageTypeChinese){
-            currentXMLData = [NSData dataWithContentsOfFile:[[NSBundle bundleForClass:[self class]] pathForResource:@"garbage_appstore_zh" ofType:@"xml"]];
-        }else{//其他语言都按照英语来
-            currentXMLData = [NSData dataWithContentsOfFile:[[NSBundle bundleForClass:[self class]] pathForResource:@"garbage_appstore_en" ofType:@"xml"]];
-        }
-    }else{
-        if([LanguageHelper getCurrentSystemLanguageType] == SystemLanguageTypeChinese){
-            currentXMLData = [NSData dataWithContentsOfFile:[[NSBundle bundleForClass:[self class]] pathForResource:@"garbage1_zh" ofType:@"xml"]];
-        }else{//其他语言都按照英语来
-            currentXMLData = [NSData dataWithContentsOfFile:[[NSBundle bundleForClass:[self class]] pathForResource:@"garbage1_en" ofType:@"xml"]];
-        }
+    if([LanguageHelper getCurrentSystemLanguageType] == SystemLanguageTypeChinese){
+        currentXMLData = [NSData dataWithContentsOfFile:[[NSBundle bundleForClass:[self class]] pathForResource:@"garbage1_zh" ofType:@"xml"]];
+    }else{//其他语言都按照英语来
+        currentXMLData = [NSData dataWithContentsOfFile:[[NSBundle bundleForClass:[self class]] pathForResource:@"garbage1_en" ofType:@"xml"]];
     }
     
     currentVersion = [self _parseXMLVersion:currentXMLData];

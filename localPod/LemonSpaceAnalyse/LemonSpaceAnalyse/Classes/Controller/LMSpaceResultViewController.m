@@ -20,7 +20,6 @@
 #import <math.h>
 #import "McSpaceAnalyseWndController.h"
 #import <Quartz/Quartz.h>
-#import <QMCoreFunction/QMEnvironmentInfo.h>
 #import <QMCoreFunction/NSColor+Extension.h>
 #import "LMThemeManager.h"
 #import "LMBigSpaceView.h"

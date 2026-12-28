@@ -34,8 +34,6 @@ TODO: Add long description of the pod here.
   s.source_files = 'QMCoreFunction/Classes/**/*'
   s.public_header_files = 'QMCoreFunction/Classes/*.h', 'QMCoreFunction/Classes/**/*.h', 'QMCoreFunction/Classes/**/**/*.h'
   
-  s.dependency "LemonStat"
-  s.dependency 'AFNetworking', '3.2.1'
 
   s.libraries  = "pcap"
 

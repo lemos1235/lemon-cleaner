@@ -79,29 +79,16 @@ uint64_t testFileArch(const char *path)
     // no architecture could be cut
     return useless_size;
 }
-static NSString *_lipoExecutablePath(void) {
-    NSString *bundled = @"/Applications/Tencent Lemon.app/Contents/Resources/lipo";
-    if ([[NSFileManager defaultManager] isExecutableFileAtPath:bundled]) {
-        return bundled;
-    }
-    return @"/usr/bin/lipo";
-}
 
 BOOL cutFileArch(NSString *path, int archType) {
-    if (path.length == 0) {
+    NSString *arch = archType == 1 ? @"x86_64" : archType == 2 ? @"arm64" : nil;
+    if (path.length == 0 || arch == nil) {
         return NO;
     }
-    if (archType == 1) {
-        NSString *shellString = [NSString stringWithFormat:@"lipo \"%@\" -thin x86_64 -output \"%@\"", path ,path];
-        executeCmdAndGetResult(shellString);
-    } else if (archType == 2) {
-        NSString *shellString = [NSString stringWithFormat:@"lipo \"%@\" -thin arm64 -output \"%@\"", path ,path];
-        executeCmdAndGetResult(shellString);
-    }
-    return YES;
+    // 以 root 运行，路径只能作为独立参数传入，不能经过 shell
+    return executeLaunchPath(@"/usr/bin/lipo", @[path, @"-thin", arch, @"-output", path]) == 0;
 }
-    
-    
+
 // clean useless architecture from file
 BOOL removeFileArch(NSString *filePath)
 {

@@ -34,7 +34,7 @@ jobs:
       - name: Check Pods are in sync
         run: diff Podfile.lock Pods/Manifest.lock
 
-      # CI 上没有 Developer ID 证书，使用 ad-hoc 签名，仅验证能否构建
+      # 工程默认使用 ad-hoc 签名，不需要证书
       - name: Build
         shell: bash
         env:
@@ -46,9 +46,6 @@ jobs:
             -configuration "$CONFIGURATION" \
             -destination 'generic/platform=macOS' \
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
-            CODE_SIGN_STYLE=Manual \
-            CODE_SIGN_IDENTITY=- \
-            DEVELOPMENT_TEAM= \
             > "$RUNNER_TEMP/xcodebuild.log" 2>&1
           then
             grep -E "error: |Undefined symbols|BUILD FAILED" "$RUNNER_TEMP/xcodebuild.log" | sort -u || true

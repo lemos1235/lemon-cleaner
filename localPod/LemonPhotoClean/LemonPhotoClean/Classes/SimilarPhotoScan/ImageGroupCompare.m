@@ -7,7 +7,6 @@
 //
 #import "ImageGroupCompare.h"
 #import "ImageComparator.h"
-#import "NSDataProcessor.h"
 #import <AVFoundation/AVAsset.h>
 
 #import <AVFoundation/AVAssetImageGenerator.h>

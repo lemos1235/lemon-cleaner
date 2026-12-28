@@ -11,12 +11,6 @@
       location = "group:Tools/LemonDaemon/LemonDaemon.xcodeproj">
    </FileRef>
    <FileRef
-      location = "group:Tools/LemonMonitor/LemonMonitor.xcodeproj">
-   </FileRef>
-   <FileRef
-      location = "group:Tools/PrivacyProtect/PrivacyProtect.xcodeproj">
-   </FileRef>
-   <FileRef
       location = "group:Pods/Pods.xcodeproj">
    </FileRef>
 </Workspace>

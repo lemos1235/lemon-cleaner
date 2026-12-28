@@ -40,11 +40,6 @@
     if (self) {
         self.m_subCategoryDict = [[NSMutableDictionary alloc] init];
         self.subcateStatusArr = [[NSMutableArray alloc] init];
-        if ([McCoreFunction isAppStoreVersion]) {
-            [self copyDbToGroupContainers];
-        }else{
-            [self copyDbToMonitorContainers];
-        }
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
             [self lmClean_resetDownloadSelectStatus];
             [self lmClean_resetSketchCacheSelectStatus];
@@ -52,61 +47,6 @@
     }
     
     return self;
-}
-
--(void)copyDbToGroupContainers{
-    NSString *bundleId = [[NSBundle mainBundle] bundleIdentifier];
-    if (![bundleId isEqualToString:@"com.tencent.LemonLite"]) {
-        return;
-    }
-    NSFileManager *fileManager = [NSFileManager defaultManager];
-    NSString *dbSrcPath = [self getDbPath];
-    if (![fileManager fileExistsAtPath:dbSrcPath]) {
-        NSLog(@"dbSrcPath is not exist return");
-        return;
-    }
-    NSURL *url = [[NSFileManager defaultManager] containerURLForSecurityApplicationGroupIdentifier:@"88L2Q4487U.com.tencent"];
-    NSString *groupPath = [url path];
-    NSString *groupSupPath = [groupPath stringByAppendingPathComponent:@"Library/Application Support"];
-    NSString *dstDbPath = [groupSupPath stringByAppendingPathComponent:@"LemonClean.db"];
-    if ([fileManager fileExistsAtPath:dstDbPath]) {
-        NSLog(@"exist group db delete");
-        [fileManager removeItemAtPath:dstDbPath error:nil];
-    }
-    NSError *error = nil;
-    BOOL isCopySuccess = [fileManager copyItemAtPath:dbSrcPath toPath:dstDbPath error:&error];
-    if (isCopySuccess) {
-        NSLog(@"copySuccess ");
-    }else{
-        NSLog(@"copyFailed error = %@", error);
-    }
-}
-
--(void)copyDbToMonitorContainers{
-    NSString *bundleId = [[NSBundle mainBundle] bundleIdentifier];
-    if (![bundleId isEqualToString:@"com.tencent.Lemon"]) {
-        return;
-    }
-    NSFileManager *fileManager = [NSFileManager defaultManager];
-    NSString *dbSrcPath = [self getDbPath];
-    if (![fileManager fileExistsAtPath:dbSrcPath]) {
-        NSLog(@"dbSrcPath is not exist return");
-        return;
-    }
-    NSString *dstDbPath = @"~/Library/Application Support/com.tencent.LemonMonitor/LemonClean.db";
-    dstDbPath = [dstDbPath stringByStandardizingPath];
-    NSLog(@"dstdbPath = %@", dstDbPath);
-    if ([fileManager fileExistsAtPath:dstDbPath]) {
-        NSLog(@"exist monitor db delete");
-        [fileManager removeItemAtPath:dstDbPath error:nil];
-    }
-    NSError *error = nil;
-    BOOL isCopySuccess = [fileManager copyItemAtPath:dbSrcPath toPath:dstDbPath error:&error];
-    if (isCopySuccess) {
-        NSLog(@"copySuccess ");
-    }else{
-        NSLog(@"copyFailed error = %@", error);
-    }
 }
 
 -(void)createLemonCleanTable{
@@ -160,19 +100,17 @@
     NSLog(@"addCleanRecordWithTotalSize enter");
     
     sem_t* semaphore = NULL;
-    if (![McCoreFunction isAppStoreVersion]) {
-        int iRet = 0;
-        semaphore = sem_open("/LemonCleanerRecooder", O_CREAT, S_IRUSR|S_IWUSR|S_IXUSR|S_IRGRP|S_IWGRP|S_IXGRP, 1);
-        if (semaphore == SEM_FAILED) {
-            NSLog(@"addCleanRecordWithTotalSize sem_open failed");
-            return;
-        }
-        
-        iRet = sem_wait(semaphore);
-        if (iRet != 0) {
-            NSLog(@"addCleanRecordWithTotalSize sem_wait failed");
-            return;
-        }
+    int iRet = 0;
+    semaphore = sem_open("/LemonCleanerRecooder", O_CREAT, S_IRUSR|S_IWUSR|S_IXUSR|S_IRGRP|S_IWGRP|S_IXGRP, 1);
+    if (semaphore == SEM_FAILED) {
+        NSLog(@"addCleanRecordWithTotalSize sem_open failed");
+        return;
+    }
+    
+    iRet = sem_wait(semaphore);
+    if (iRet != 0) {
+        NSLog(@"addCleanRecordWithTotalSize sem_wait failed");
+        return;
     }
     
     NSLog(@"addCleanRecordWithTotalSize enter thread name = %@", [NSThread currentThread]);
@@ -196,14 +134,12 @@
     
     NSLog(@"addCleanRecordWithTotalSize leave thread name = %@", [NSThread currentThread]);
     
-    if (![McCoreFunction isAppStoreVersion]) {
-        int iRet = sem_post(semaphore);
-        if (iRet != 0) {
-            NSLog(@"addCleanRecordWithTotalSize sem_post failed");
-            //        sem_close(semaphore);
-        }
-        sem_close(semaphore);
+    iRet = sem_post(semaphore);
+    if (iRet != 0) {
+        NSLog(@"addCleanRecordWithTotalSize sem_post failed");
+        //        sem_close(semaphore);
     }
+    sem_close(semaphore);
     
 }
 
@@ -342,11 +278,6 @@
         NSString *subcateId = [[dic allKeys] objectAtIndex:0];
         NSInteger selectStatus = [[dic objectForKey:subcateId] integerValue];
         [self changeSubcate:subcateId selectStatus:(CleanSubcateSelectStatus)selectStatus];
-    }
-    if ([McCoreFunction isAppStoreVersion]) {//每次变化都会去进行设置一次
-        [self copyDbToGroupContainers];
-    }else{
-        [self copyDbToMonitorContainers];
     }
     
 }

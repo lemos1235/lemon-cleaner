@@ -10,7 +10,6 @@
 #import <QMUICommon/QMBaseViewController.h>
 @interface LMCleanBigViewController : QMBaseViewController
 
-@property (nonatomic, assign) long long fileMoveTotalNum;
 
 -(void)showScanBigView;
 

@@ -11,7 +11,6 @@
 #import <Masonry/Masonry.h>
 #import <QMCoreFunction/NSImage+Extension.h>
 #import <QMCoreFunction/NSColor+Extension.h>
-#import <QMCoreFunction/QMEnvironmentInfo.h>
 #import "LMTextField.h"
 #import "LMImageView.h"
 #import "LMThemeManager.h"

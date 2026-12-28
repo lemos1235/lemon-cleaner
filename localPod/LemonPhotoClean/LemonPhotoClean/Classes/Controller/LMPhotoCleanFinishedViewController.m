@@ -10,7 +10,6 @@
 #import <Masonry/Masonry.h>
 #import <QMUICommon/LMViewHelper.h>
 #import "LMPhotoCleanerWndController.h"
-#import <QMUICommon/RatingUtils.h>
 
 @interface LMPhotoCleanFinishedViewController ()
 @property (nonatomic,nonnull) NSButton *operateButton;
@@ -50,7 +49,6 @@
     [self setTitleColorForTextField:self.descriptionTextField];
     
     // 完成扫描
-    [RatingUtils recordCleanFinishAction];
 
 }
 

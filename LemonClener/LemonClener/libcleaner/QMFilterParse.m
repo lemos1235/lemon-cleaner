@@ -312,14 +312,8 @@
     }
     else
     {
-        if ([McCoreFunction isAppStoreVersion]) {
-            pathValue = [pathValue stringByReplacingOccurrencesOfString:@"~/" withString:@""];
-            path = [NSString stringWithFormat:@"%@/%@", [NSString getUserHomePath], pathValue];
-            return [self pathArrayWithRegex:path];
-        }else{
-            path = [pathValue stringByStandardizingPath];
-            return [self pathArrayWithRegex:path];
-        }
+        path = [pathValue stringByStandardizingPath];
+        return [self pathArrayWithRegex:path];
     }
     return path;
 }

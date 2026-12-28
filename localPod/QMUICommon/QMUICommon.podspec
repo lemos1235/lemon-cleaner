@@ -34,7 +34,7 @@ TODO: Add long description of the pod here.
   s.source_files = 'QMUICommon/Classes/**/*'
   s.public_header_files = 'QMUICommon/Classes/*.h', 'QMUICommon/Classes/**/*.h', 'QMUICommon/Classes/**/**/*.h'
   s.prefix_header_file = 'QMUICommon/Classes/QMUICommon-Prefix.pch'
-  s.resources = ['QMUICommon/Assets/QMCheckboxButton/*.png', 'QMUICommon/Assets/QMLoadingView/*.png', 'QMUICommon/Assets/QMUICommon.xcassets', 'QMUICommon/Assets/zh-Hans.lproj/Localizable.strings', 'QMUICommon/Assets/en.lproj/Localizable.strings']
+  s.resources = ['QMUICommon/Assets/QMLoadingView/*.png', 'QMUICommon/Assets/QMUICommon.xcassets', 'QMUICommon/Assets/zh-Hans.lproj/Localizable.strings', 'QMUICommon/Assets/en.lproj/Localizable.strings']
   
   s.dependency "QMCoreFunction"
   s.dependency "Masonry", '1.1.0'

@@ -24,9 +24,6 @@
   ],
   "public_header_files": "LemonPrivacyClean/Classes/Controller/PrivacyWindowController.h",
   "dependencies": {
-    "AFNetworking": [
-      "3.2.1"
-    ],
     "Masonry": [
       "1.1.0"
     ],

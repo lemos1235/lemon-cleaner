@@ -7,7 +7,6 @@
 //
 
 #import "ImageComparator.h"
-#import "NSDataProcessor.h"
 #import "FileMangerHelper.h"
 #import <QMCoreFunction/QMShellExcuteHelper.h>
 #import <QMCoreFunction/NSString+Extension.h>
@@ -150,13 +149,8 @@
 //    NSString *targetPathForDBWAL = @""; //数据库拷贝的目标路径photos.db-wal
     NSString *resourcePathForDBWAL = @""; //数据库拷贝的源路径photos.db-wal
     NSString *dbPath = @"";            //拷贝后的数据库路径 函数返回结果
-    if ([McCoreFunction isAppStoreVersion]) {
-        targetPathForDB = [home stringByAppendingPathComponent:@"Library/Application\\ Support/com.tencent.LemonLite/"];
-        dbPath = [home stringByAppendingPathComponent:@"Library/Application Support/com.tencent.LemonLite/"];
-    } else {
-        targetPathForDB = [home stringByAppendingPathComponent:@"Library/Application\\ Support/com.tencent.Lemon/"];
-        dbPath = [home stringByAppendingPathComponent:@"Library/Application Support/com.tencent.Lemon/"];
-    }
+    targetPathForDB = [home stringByAppendingPathComponent:@"Library/Application\\ Support/com.tencent.Lemon/"];
+    dbPath = [home stringByAppendingPathComponent:@"Library/Application Support/com.tencent.Lemon/"];
     
     systemPhotoPath = [NSString stringWithFormat:@"%@/Pictures/照片图库.photoslibrary", [NSString getUserHomePath]];
     NSFileManager *fileManager = [NSFileManager defaultManager];

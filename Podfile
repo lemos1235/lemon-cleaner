@@ -8,13 +8,10 @@ install! 'cocoapods', :disable_input_output_paths => true
 workspace 'Lemon'
 
 project 'Lemon.xcodeproj'
-project 'Tools/LemonMonitor/LemonMonitor.xcodeproj'
 project 'Tools/LemonDaemon/LemonDaemon.xcodeproj'
-project 'Tools/PrivacyProtect/PrivacyProtect.xcodeproj'
 
 #use_frameworks!
 def available_pods
-    pod 'AFNetworking', '= 3.2.1'
     pod 'QMUICommon',:path => './localPod/QMUICommon'
     pod 'QMCoreFunction',:path => './localPod/QMCoreFunction'
     pod 'Masonry', '= 1.1.0'
@@ -26,28 +23,11 @@ target 'Lemon' do
    inherit! :search_paths
   project 'Lemon.xcodeproj'
   available_pods
-  pod 'QMAppLoginItemManage',:path => './localPod/QMAppLoginItemManage'
-  pod 'LemonSpaceAnalyse',:path => './localPod/LemonSpaceAnalyse'
   pod 'LemonSpaceAnalyse',:path => './localPod/LemonSpaceAnalyse'
   pod 'LemonBigOldFile',:path => './localPod/LemonBigOldFile'
   pod 'LemonPhotoClean',:path => './localPod/LemonPhotoClean'
   pod 'LemonDuplicateFile',:path => './localPod/LemonDuplicateFile'
   pod 'LemonPrivacyClean',:path => './localPod/LemonPrivacyClean'
-  pod 'LemonUninstaller',:path => './localPod/LemonUninstaller'
-  pod 'LemonLoginItemManager',:path => './localPod/LemonLoginItemManager'
-  pod 'LemonFileMove',:path => './localPod/LemonFileMove'
-end
-
-target 'LemonMonitor' do
-    use_frameworks!
-    inherit! :search_paths
-    project 'Tools/LemonMonitor/LemonMonitor.xcodeproj'
-    available_pods
-    pod 'LemonStat',:path => './localPod/LemonStat'
-    pod 'LemonUninstaller',:path => './localPod/LemonUninstaller'
-    pod 'LemonHardware',:path => './localPod/LemonHardware'
-    pod 'LemonNetSpeed',:path => './localPod/LemonNetSpeed'
-    pod 'LemonFileMove',:path => './localPod/LemonFileMove'
 end
 
 target 'LemonDaemon' do
@@ -59,14 +39,6 @@ target 'LemonClener' do
     use_frameworks!
     inherit! :search_paths
     project 'LemonClener/LemonClener.xcodeproj'
-    pod 'LemonFileMove',:path => './localPod/LemonFileMove'
-    available_pods
-end
-
-target 'PrivacyProtect' do
-    use_frameworks!
-    inherit! :search_paths
-    project 'Tools/PrivacyProtect/PrivacyProtect.xcodeproj'
     available_pods
 end
 
@@ -76,20 +48,29 @@ post_install do |installer_representation|
             config.build_settings['ARCHS'] = 'arm64'
             config.build_settings['ONLY_ACTIVE_ARCH'] = 'NO'
             config.build_settings['MACOSX_DEPLOYMENT_TARGET'] = '12.0'
+            if config.name == 'Release'
+                # 减小体积：优化尺寸、去除死代码与符号
+                config.build_settings['GCC_OPTIMIZATION_LEVEL'] = 's'
+                config.build_settings['SWIFT_OPTIMIZATION_LEVEL'] = '-Osize'
+                config.build_settings['LLVM_LTO'] = 'YES_THIN'
+                config.build_settings['DEAD_CODE_STRIPPING'] = 'YES'
+                config.build_settings['DEPLOYMENT_POSTPROCESSING'] = 'YES'
+                config.build_settings['STRIP_INSTALLED_PRODUCT'] = 'YES'
+                config.build_settings['STRIP_STYLE'] = 'non-global'
+                config.build_settings['ASSETCATALOG_COMPILER_OPTIMIZATION'] = 'space'
+                # 允许把框架代码并入主程序，见下方 merge_frameworks
+                config.build_settings['MERGEABLE_LIBRARY'] = 'YES'
+            end
             config.build_settings['CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES'] = 'YES'
         end
     end
 
-    # Xcode 26+: AFNetworking 3.x 引用了 netinet6/in6.h 私有模块头文件，
-    # 新版 Xcode 严格检查会报错。netinet/in.h 已包含 IPv6 定义，直接删除该行。
-    af_dir = File.join(installer_representation.sandbox.root, 'AFNetworking', 'AFNetworking')
-    Dir.glob(File.join(af_dir, '*.m')).each do |af_file|
-        content = File.read(af_file)
-        if content.match?(/^.*netinet6\/in6\.h.*$/)
-            patched = content.gsub(/^.*netinet6\/in6\.h.*\n/, '')
-            File.chmod(0644, af_file)
-            File.write(af_file, patched)
-            puts "[Podfile] Patched #{File.basename(af_file)}: removed netinet6/in6.h line"
-        end
-    end
+    # Release 版把所有框架的代码并入主程序，运行时不再加载任何第三方动态库，
+    # 这样就不需要 disable-library-validation，别的程序无法靠替换框架冒充本 App 连接守护进程。
+    # 框架包本身仍会内嵌，只提供图片、xib 和多语言资源。
+    names = installer_representation.pod_targets.map(&:product_module_name)
+    xcconfig = File.join(installer_representation.sandbox.root, 'Target Support Files/Pods-Lemon/Pods-Lemon.release.xcconfig')
+    content = File.read(xcconfig)
+    names.each { |name| content.gsub!(%(-framework "#{name}"), "-Wl,-merge_framework,#{name}") }
+    File.write(xcconfig, content)
 end

@@ -8,7 +8,6 @@
 
 #import "LMCleanResultViewController.h"
 #import "CleanerCantant.h"
-#import "LMResultButton.h"
 #import <QMCoreFunction/NSColor+Extension.h>
 #import "LMLineChartView.h"
 #import <QMCoreFunction/NSString+Extension.h>
@@ -16,7 +15,6 @@
 #import <QMUICommon/LMRectangleButton.h>
 #import <Masonry/Masonry.h>
 #import <QMUICommon/NSFontHelper.h>
-#import "MacDeviceHelper.h"
 #import "AnimationHelper.h"
 #import <QMUICommon/LMAppThemeHelper.h>
 
@@ -204,22 +202,16 @@
     [resultUpAnimateView.layer removeAllAnimations];
     [contentView.layer removeAllAnimations];
     
-    [self showAnimateReverse:YES];
+    [self showEnterAnimation];
 }
 
 #pragma mark-
 #pragma mark animation
 
-- (void)showAnimateReverse:(BOOL)isReverse {
-    if(isReverse) {
-        _isAnimating = 2;
-        [AnimationHelper TransOpacityAnimate:resultUpAnimateView reverse:isReverse offsetTyep:NO offsetValue:80 opacity:0 durationT:0.16 durationO:0.24 delay:0.08 type:kCAMediaTimingFunctionEaseOut delegate:self];
-        [AnimationHelper TransOpacityAnimate:contentView reverse:isReverse offsetTyep:YES offsetValue:40 opacity:0 durationT:0.2 durationO:0.2 delay:0.28 type:kCAMediaTimingFunctionEaseOut delegate:self];
-    } else {
-        _isAnimating = 2;
-        [AnimationHelper TransOpacityAnimate:resultUpAnimateView reverse:isReverse offsetTyep:NO offsetValue:80 opacity:0 durationT:0.16 durationO:0.24 delay:0.28 type:kCAMediaTimingFunctionEaseIn delegate:self];
-        [AnimationHelper TransOpacityAnimate:contentView reverse:isReverse offsetTyep:YES offsetValue:40 opacity:0 durationT:0.2 durationO:0.2 delay:0.08 type:kCAMediaTimingFunctionEaseIn delegate:self];
-    }
+- (void)showEnterAnimation {
+    _isAnimating = 2;
+    [AnimationHelper TransOpacityAnimate:resultUpAnimateView reverse:YES offsetTyep:NO offsetValue:80 opacity:0 durationT:0.16 durationO:0.24 delay:0.08 type:kCAMediaTimingFunctionEaseOut delegate:self];
+    [AnimationHelper TransOpacityAnimate:contentView reverse:YES offsetTyep:YES offsetValue:40 opacity:0 durationT:0.2 durationO:0.2 delay:0.28 type:kCAMediaTimingFunctionEaseOut delegate:self];
 }
 
 
@@ -239,23 +231,9 @@
     if(_isAnimating) return;
     [[NSNotificationCenter defaultCenter] postNotificationName:REPARSE_CLEAN_XML object:nil];
     NSLog(@"completeAction");
-    //先执行窗口移动动画（added by levey）
-    CGPoint oldOrigin = self.view.window.frame.origin;
-    CGPoint newOrigin = [MacDeviceHelper getScreenOriginSmall:oldOrigin];
-    CGSize size = self.view.window.frame.size;
-    if(oldOrigin.x != newOrigin.x) {
-        __weak NSViewController* weakSelf = self;
-        [NSAnimationContext runAnimationGroup:^(NSAnimationContext *context) {
-            [context setDuration:0.3];
-            [[weakSelf.view.window animator] setFrame:NSMakeRect(newOrigin.x, newOrigin.y, size.width, size.height) display:YES];
-        } completionHandler:^{
-            [self completeActionLogic];
-        }];
-    } else {
-        [self completeActionLogic];
-    }
+    [self completeActionLogic];
 }
-//completeAction原本逻辑，等窗口移动后再执行（added by levey）
+//completeAction原本逻辑
 - (void)completeActionLogic {
     [[LMCleanerDataCenter shareInstance] setIsBigPage:NO];
     
@@ -264,9 +242,6 @@
     [[NSNotificationCenter defaultCenter] postNotificationName:SHOW_OR_CLOSE_BIG_CLEAN_VIEW object:nil userInfo:userInfo];
     
     [[NSNotificationCenter defaultCenter] postNotificationName:START_JUMP_MAINPAGE object:nil];
-    
-    //展示切换动画，大界面动画跟窗口变化一起，不需要等动画完成再调用（added by levey）
-    [self showAnimateReverse:NO];
 }
 
 #pragma mark -- LineChartView Delegate

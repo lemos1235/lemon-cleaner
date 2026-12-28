@@ -16,7 +16,6 @@
 #import <Cocoa/Cocoa.h>
 #import <QMCoreFunction/QMExtension.h>
 #import <QMCoreFunction/QMDataCenter.h>
-#import <QMCoreFunction/QMNetworkClock.h>
 
 #define LMLocalizedSelfBundleString(key, common) NSLocalizedStringFromTableInBundle(key, nil, [NSBundle bundleForClass:[self class]], common)
 

@@ -9,9 +9,7 @@
 #import "QMCleanerUtils.h"
 #import "QMDataConst.h"
 #import <QMCoreFunction/QMDataCenter.h>
-#import <QMCoreFunction/QMNetworkClock.h>
 #import <QMCoreFunction/QMTimeHelp.h>
-#import <QMCoreFunction/NSDate+Extension.h>
 
 @implementation QMCleanerUtils
 
@@ -110,7 +108,7 @@
     
     // 获取当前到1970-1的月数
     NSInteger monthCount = [QMTimeHelp mothsBetweenDate:[NSDate dateWithTimeIntervalSince1970:0]
-                                                 toDate:[NSDate networkTime]];
+                                                 toDate:[NSDate date]];
     if (monthCount == NSUIntegerMax)
         return;
     NSString * monthKey = [NSString stringWithFormat:@"%ld", monthCount];

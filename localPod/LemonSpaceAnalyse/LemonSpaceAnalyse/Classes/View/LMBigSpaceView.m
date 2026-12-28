@@ -6,7 +6,6 @@
 //
 
 #import "LMBigSpaceView.h"
-#import <QMUICommon/QMBubble.h>
 #import "LMItem.h"
 #import "LMSpaceBubbleViewController.h"
 

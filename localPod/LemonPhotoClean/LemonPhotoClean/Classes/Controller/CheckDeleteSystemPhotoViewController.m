@@ -15,7 +15,6 @@
 #import <Masonry/Masonry.h>
 #import <QMCoreFunction/LanguageHelper.h>
 #import <QMUICommon/NSFontHelper.h>
-#import <QMUICommon/RatingUtils.h>
 #import <QMCoreFunction/NSButton+Extension.h>
 #import <QMUICommon/GetFullAccessWndController.h>
 #import <QMCoreFunction/LMAuthorizationManager.h>
@@ -170,7 +169,6 @@ typedef enum{
     }
     
     // 清理完成
-    [RatingUtils recordCleanFinishAction];
     
     [[NSNotificationCenter defaultCenter]addObserver:self selector:@selector(receiveNotificationAfterCreateAlbum:) name:LM_NOTIFCATION_CREAT_ALBUM_FINISHED object:nil];
     

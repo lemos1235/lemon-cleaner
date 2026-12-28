@@ -32,9 +32,6 @@ typedef NS_ENUM(NSUInteger, SysSubcategoryIdType) {
 #define MAIN_CLENER_CLEAN_SUCCESS @"com.tencent.lemon.main_cleaner_clean_success"
 
 //进程内通知
-#define SHOW_OR_CLOSE_TOOL_VIEW @"show_or_close_view"
-#define OPEN_TOOL_VIEW @"open_tool_view"
-#define CLOSE_TOOL_VIEW @"close_tool_view"
 #define SHOW_OR_CLOSE_BIG_CLEAN_VIEW @"show_or_close_big_clean_view"
 #define OPEN_BIG_CLEAN_VIEW @"open_big_clean_view"
 #define CLOSE_BIG_CLEAN_VIEW @"close_big_clean_view"
@@ -67,9 +64,6 @@ typedef NS_ENUM(NSUInteger, SysSubcategoryIdType) {
 
 #define SCAN_DID_END @"scan_did_end"
 
-///更新展示小工具界面展开按钮的状态
-#define UPDATE_SHOW_TOOL_VIEW_BTN_STATE @"update_show_tool_view_btn_state"
-#define K_SHOW_TOOL_VIEW_BTN_STATE @"show_tool_view_btn_state"
 
 
 #pragma mark ---- outlineview indentifier
@@ -79,10 +73,6 @@ typedef NS_ENUM(NSUInteger, SysSubcategoryIdType) {
 #define RESULT_CELLVIEW_INDENTIFIER @"ResultCellView"
 
 
-//share preference key
-#define GUIDE_HAS_SHOWN @"guide_has_shown"
-
-#define IS_SHOW_BIG_VIEW @"is_show_big_view" //打开主界面后，是否展示大界面
 
 // alert 标识符
 #define LMCLEAN_DOWNLOAD_SELECT_ALL_ALERT_SHOWED @"LMCLEAN_DOWNLOAD_SELECT_ALL_ALERT_SHOWED"

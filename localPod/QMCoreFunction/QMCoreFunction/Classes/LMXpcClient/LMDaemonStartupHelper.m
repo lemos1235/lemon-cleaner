@@ -10,7 +10,6 @@
 
 #import "LMDaemonStartupHelper.h"
 #import "LMDaemonXPCProtocol.h"
-#import <QMCoreFunction/McCoreFunction.h>
 
 #define DAEMON_MACH_SERVICE_NAME @"com.tencent.LemonDaemon"
 #define DAEMON_PLIST_PATH @"/Library/LaunchDaemons/com.tencent.Lemon.plist"
@@ -163,11 +162,6 @@
 
     NSLog(@"%s daemon not ready after 5s", __FUNCTION__);
     return 0;
-}
-
-- (int)notiflyDaemonClientExit {
-    NSLog(@"%s", __FUNCTION__);
-    return [[McCoreFunction shareCoreFuction] notiflyClientExit];
 }
 
 @end

@@ -92,13 +92,6 @@ static const NSUInteger kMaxDroppedParentLogs = 20;
     if (regexStart.location != NSNotFound) {
         cut = [cut substringToIndex:regexStart.location];
     }
-    if ([McCoreFunction isAppStoreVersion]) {
-        if ([cut hasPrefix:@"~/"]) {
-            cut = [cut substringFromIndex:2];
-            NSString *home = [NSString getUserHomePath];
-            cut = [NSString stringWithFormat:@"%@/%@", home, cut];
-        }
-    }
     return [self canonicalPath:cut];
 }
 

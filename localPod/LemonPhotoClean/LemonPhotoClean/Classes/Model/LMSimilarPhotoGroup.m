@@ -46,16 +46,8 @@
             NSLog(@"delSelectedPhotos for index:%d, %@", i, [NSThread currentThread]);
             if (item.isSelected&&!([item.path containsString:photoPath]&&[item.path containsString:photoslibraryPath])) {
                 NSLog(@"delSelectedPhotos at index:%d", i);
-#ifndef APPSTORE_VERSION
                 
                 [[McCoreFunction shareCoreFuction] cleanItemAtPath:item.path array:nil removeType:McCleanMoveTrashRoot];
-#else
-                NSArray *urls = @[[NSURL fileURLWithPath:item.path]];
-                [[NSWorkspace sharedWorkspace] recycleURLs:urls
-                                         completionHandler:^void(NSDictionary *newURLs, NSError *recycleError) {
-                    NSLog(@"exec recycleURLs error : %@", recycleError);
-                }];
-#endif
                 [self itemDeletedAtIndex:i];
             } else if (item.isSelected){
                 [photoPathsNeedToDeleteArray addObject:[item.path componentsSeparatedByString:@"/"].lastObject];

@@ -39,7 +39,6 @@
         NSLog(@"remove file : %@", filePath);
         return;
     }
-#ifndef APPSTORE_VERSION
     // 发现替换成API的方式，会有下面这个问题
     // 1、当用户重复删除某一个文件->放回原处->再次删除这个文件，废纸篓中右键不会在出现“放回原处”，当删除一个不同的文件，所有文件的“放回原处”又会重新出现
     // 2、删除某一个文件->点击“放回原处”->Lemon重启->还是删除这个文件，右键有“放回原处”
@@ -80,13 +79,6 @@
             NSLog(@"QMLargeOldManager: moveFileToTrashError: unknownError");
         }
     }
-#else
-    NSArray *urls = @[[NSURL fileURLWithPath:filePath]];
-    [[NSWorkspace sharedWorkspace] recycleURLs:urls
-                             completionHandler:^void(NSDictionary *newURLs, NSError *recycleError) {
-        NSLog(@"exec recycleURLs error : %@", recycleError);
-    }];
-#endif
     
 }
 

@@ -10,17 +10,10 @@
 
 @interface PreLaunch : NSObject
 
-// 是否需要进行安装操作
-+ (BOOL)needToInstall:(int*)installType;
+/// 关键文件缺失、版本号不同，或守护进程登记的不是当前这份 App 时需要安装
++ (BOOL)needToInstall;
 
-// 返回已安装的版本号
-+ (NSString *)oldInstalledVersion;
-
-// 开始安装
+/// 提权安装。返回 0 表示成功，STPrivilegedAuthorizationError 表示用户取消授权
 + (int)startToInstall;
 
-// 开始卸载
-+ (BOOL)startToUnInstall;
-
-+ (int)copySelfToApplication;
 @end

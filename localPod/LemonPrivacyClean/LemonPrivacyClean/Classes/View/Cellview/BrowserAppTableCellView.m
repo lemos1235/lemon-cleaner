@@ -8,7 +8,6 @@
 
 #import "BrowserAppTableCellView.h"
 #import <QMUICommon/LMViewHelper.h>
-#import "QMExtension.h"
 #import <Masonry/Masonry.h>
 #import "PrivacyDataManager.h"
 #import <QMCoreFunction/NSColor+Extension.h>

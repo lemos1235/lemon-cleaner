@@ -194,11 +194,7 @@
     _isStopScan = NO;
     _scanEnd = NO;
     _startScanTime = CFAbsoluteTimeGetCurrent();
-    if ([McCoreFunction isAppStoreVersion]) {
-        _scanPath = [NSString stringWithFormat:@"%@", [NSString getUserHomePath]];
-    } else {
-        _scanPath = [NSString stringWithFormat:@"%@", NSHomeDirectory()];
-    }
+    _scanPath = [NSString stringWithFormat:@"%@", NSHomeDirectory()];
 
     [[QMLargeOldManager sharedManager] removeAllResult];
     _largeOldScanner = [[QMLargeOldScanner alloc] init];
@@ -254,10 +250,9 @@
     {
         //保存在云盘上的文件可能本地不占用磁盘空间，需要根据磁盘空间大小过滤一下
         if ([item.filePath containsString:@"OneDrive"] || [item.filePath containsString:@"Dropbox"]) {
-            NSString *path = [self stringEscapeCharacterWith:item.filePath];
-            NSString *cmdString = [NSString stringWithFormat:@"du -m %@",path];
-            NSString *result = [QMShellExcuteHelper excuteCmd:cmdString];
-            NSLog(@"%s, filePath = %@,result = %@", __FUNCTION__, path, result);
+            // 文件名可能来自他人共享的文件夹，必须作为独立参数传入，不能拼进 shell 命令
+            NSString *result = [QMShellExcuteHelper executeLaunchPath:@"/usr/bin/du" arguments:@[@"-m", item.filePath]];
+            NSLog(@"%s, filePath = %@,result = %@", __FUNCTION__, item.filePath, result);
             NSArray<NSString *> *array = [result componentsSeparatedByString:@"\t"];
             if (array.count > 0) {
                 if(array[0].intValue < 50) {
@@ -317,18 +312,5 @@
     NSLog(@"windowWillClose main view controller");
     [_largeOldScanner stopScan];
 }
-
-- (NSString *)stringEscapeCharacterWith:(NSString *)string {
-    NSString *fileName = [string lastPathComponent];
-    NSString *directoryPath = [string stringByDeletingLastPathComponent];
-    fileName = [fileName stringByReplacingOccurrencesOfString:@"/" withString:@"\\/"];
-    string = [directoryPath stringByAppendingPathComponent:fileName];
-    string = [string stringByReplacingOccurrencesOfString:@"\\" withString:@"\\\\"];
-    string = [string stringByReplacingOccurrencesOfString:@" " withString:@"\\ "];
-    string = [string stringByReplacingOccurrencesOfString:@"|" withString:@"\\|"];
-    return string;
-}
-
-
 
 @end

@@ -26,7 +26,6 @@ NS_ASSUME_NONNULL_BEGIN
 - (int) activeDaemon;
 /// 等待 daemon 就绪：只重试 XPC 连接，不提权不弹密码框（安装后使用）
 - (int) waitForDaemon;
-- (int) notiflyDaemonClientExit;
 @end
 
 NS_ASSUME_NONNULL_END

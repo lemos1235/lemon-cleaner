@@ -142,20 +142,12 @@ static BOOL isSettingSuccess = NO;
             break;
         case GetFullDiskPopVCStylePreScan:
             title = @"GetFullDiskPopViewController_setupViews_preScan_titleLabel_1";
-#ifndef APPSTORE_VERSION
             des = @"GetFullDiskPopViewController_setupViews_preScan_descLabel_2";
-#else
-            des = @"GetFullDiskPopViewController_setupViews_preScan_descLabel_2_lite";
-#endif
             break;
         case GetFullDiskPopVCStyleDefault:
         default:
             title = @"GetFullDiskPopViewController_setupViews_titleLabel_1";
-#ifndef APPSTORE_VERSION
             des = @"GetFullDiskPopViewController_setupViews_descLabel_2";
-#else
-            des = @"GetFullDiskPopViewController_setupViews_descLabel_2_lite";
-#endif
             break;
     }
     [titleLabel setStringValue:NSLocalizedStringFromTableInBundle(title, nil, [NSBundle bundleForClass:[self class]], @"")];
@@ -352,29 +344,7 @@ static BOOL isSettingSuccess = NO;
 
 
 -(NSString *)getPermissionImageName{
-    NSString *imageName = @"setstep_ch";
-    if ([McCoreFunction isAppStoreVersion]){
-        if ([LanguageHelper getCurrentSystemLanguageType] == SystemLanguageTypeEnglish) {
-            imageName = @"setstep_en_lite";
-        } else {
-            imageName = @"setstep_ch_lite";
-        }
-    } else {
-        if ([LanguageHelper getCurrentSystemLanguageType] == SystemLanguageTypeEnglish) {
-            if (self.style == GetFullDiskPopVCStyleMonitor) {
-                imageName = @"setstep_en_monitor";
-            } else {
-                imageName = @"setstep_en";
-            }
-        } else {
-            if (self.style == GetFullDiskPopVCStyleMonitor) {
-                imageName = @"setstep_ch_monitor";
-            } else {
-                imageName = @"setstep_ch";
-            }
-        }
-    }
-    return imageName;
+    return [LanguageHelper getCurrentSystemLanguageType] == SystemLanguageTypeEnglish ? @"setstep_en" : @"setstep_ch";
 }
 
 +(void)startToSetup:(NSButton *)sender{

@@ -34,12 +34,9 @@ TODO: Add long description of the pod here.
   s.source_files = 'LemonPhotoClean/Classes/**/*.{h,m}'
   s.public_header_files = 'LemonPhotoClean/Classes/Controller/LMPhotoCleanerWndController.h'
   s.resources = ['LemonPhotoClean/Assets/**/*']
-  
-  s.dependency 'AFNetworking', '3.2.1'
   s.dependency "Masonry", '1.1.0'
   s.dependency 'FMDB', '2.7.5'
   s.dependency 'QMUICommon'
   s.dependency 'QMCoreFunction'
-  s.dependency 'LemonStat'
   s.dependency 'LemonFileManager'
 end

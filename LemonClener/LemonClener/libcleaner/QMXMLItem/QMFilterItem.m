@@ -76,18 +76,7 @@
         {
             // 比较路径
             compareValue = path;
-            if ([McCoreFunction isAppStoreVersion]){
-                if ([tempValue containsString:@"~"]) {
-                    NSString *homePath = [NSString getUserHomePath];
-                    NSString *newValue = [value stringByReplacingOccurrencesOfString:@"~" withString:@""];
-                    //NSLog(@"tempValue: %@, \nhomePath: %@", tempValue, homePath);
-                    tempValue = [NSString stringWithFormat:@"%@%@", homePath, newValue];
-                }else{
-                    tempValue = [value stringByStandardizingPath];
-                }
-            } else {
-                tempValue = [value stringByStandardizingPath];
-            }
+            tempValue = [value stringByStandardizingPath];
         }
         else if ([column isEqualToString:kXMLKeyLanguage])
         {
@@ -178,18 +167,7 @@
         NSString * comparePath = value;
         
         if ([column isEqualToString:@"subfilepath"]){
-            if ([McCoreFunction isAppStoreVersion]){
-                if ([comparePath containsString:@"~"]) {
-                    NSString *homePath = [NSString getUserHomePath];
-                    NSString *newPath = [comparePath stringByReplacingOccurrencesOfString:@"~" withString:@""];
-                    comparePath = [NSString stringWithFormat:@"%@%@", homePath, newPath];
-                }else{
-                    //                tempValue = [value stringByStandardizingPath];
-                    comparePath = [comparePath stringByStandardizingPath];
-                }
-            } else {
-                comparePath = [comparePath stringByStandardizingPath];
-            }
+            comparePath = [comparePath stringByStandardizingPath];
         }
         
         while (YES)

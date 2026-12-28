@@ -24,12 +24,6 @@
     "QMCoreFunction/Classes/**/*.h",
     "QMCoreFunction/Classes/**/**/*.h"
   ],
-  "dependencies": {
-    "LemonStat": [],
-    "AFNetworking": [
-      "3.2.1"
-    ]
-  },
   "libraries": "pcap",
   "xcconfig": {
     "GCC_C_LANGUAGE_STANDARD": "gnu89"

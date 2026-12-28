@@ -7,8 +7,10 @@
 //
 
 #import <Cocoa/Cocoa.h>
-#import <QMUICommon/QMBaseViewController.h>
-@interface LMToolViewController : QMBaseViewController
 
+/// 主界面右侧的小工具面板
+@interface LMToolViewController : NSViewController
+
+- (void)refreshDiskUsage;
 
 @end

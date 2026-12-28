@@ -35,15 +35,11 @@ TODO: Add long description of the pod here.
 
   s.public_header_files = 'LemonDuplicateFile/Classes/Controller/LMDuplicateWindowController.h'
   s.resources = ['LemonDuplicateFile/Assets/**/*']
-
-  s.dependency 'AFNetworking', '3.2.1'
   s.dependency "Masonry", '1.1.0'
   s.dependency 'FMDB', '2.7.5'
   s.dependency 'QMUICommon'
   s.dependency 'QMCoreFunction'
-  s.dependency 'LemonStat'
   s.dependency 'LemonFileManager'
   # s.public_header_files = 'Pod/Classes/**/*.h'
   # s.frameworks = 'Cocoa'
-  # s.dependency 'AFNetworking', '~> 2.3'
 end

@@ -7,6 +7,7 @@
 //
 
 #import "LMRectangleButton.h"
+#import <QMCoreFunction/NSColor+Extension.h>
 #import "NSFontHelper.h"
 #import "LMAppThemeHelper.h"
 @implementation LMRectangleButton

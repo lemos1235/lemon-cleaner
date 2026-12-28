@@ -13,7 +13,6 @@
 #import "PrivacyItemTableCellView.h"
 #import <QMUICommon/LMViewHelper.h>
 #import "PrivacyWindowController.h"
-#import "QMExtension.h"
 #import "PrivacyDataManager.h"
 #import <Masonry/Masonry.h>
 #import "BrowserApp.h"
