@@ -81,8 +81,7 @@
 "Privacy Policy" = "Privacy Policy";
 "Website" = "Website";
 
-"已用 %@ / 共 %@" = "%@ used of %@";
-"可用 %@" = "%@ available";
+"工具" = "Tools";
 
 "守护进程安装失败" = "Failed to install the helper";
 "错误码 %d。需要管理员权限的清理项将无法使用，下次启动时会重新尝试安装。" = "Error code %d. Items that need administrator privileges can't be cleaned. Lemon will try to install the helper again next time it launches.";

@@ -5,52 +5,36 @@
 
 #import "LMToolCardView.h"
 #import <Masonry/Masonry.h>
-#import <QMCoreFunction/NSColor+Extension.h>
 
-#define CARD_ACCENT_COLOR [NSColor colorWithHex:0xF9A53C]
-static const CGFloat kCardPadding = 24;
-static const CGFloat kIconInset = 7;    // 图标素材自带的透明边距，抵消后才能与文字左对齐
+static const CGFloat kCornerRadius = 12;
+static const CGFloat kIconSize = 48;
 
-#pragma mark - 用量条
+#pragma mark - 图标底
 
-@interface LMUsageBarView : NSView
-@property (nonatomic, assign) double progress;
+@interface LMToolIconView : NSView
+@property (nonatomic, strong) NSColor *color;
 @end
 
-@implementation LMUsageBarView
-
-- (void)setProgress:(double)progress {
-    _progress = MAX(0, MIN(1, progress));
-    self.needsDisplay = YES;
-}
+@implementation LMToolIconView
 
 - (void)drawRect:(NSRect)dirtyRect {
-    CGFloat radius = NSHeight(self.bounds) / 2;
-    [[NSColor colorNamed:@"small_btn_border_color"] setFill];
-    [[NSBezierPath bezierPathWithRoundedRect:self.bounds xRadius:radius yRadius:radius] fill];
-    if (self.progress <= 0) {
-        return;
-    }
-    NSRect used = self.bounds;
-    used.size.width = MAX(NSHeight(used), NSWidth(used) * self.progress);
-    [CARD_ACCENT_COLOR setFill];
-    [[NSBezierPath bezierPathWithRoundedRect:used xRadius:radius yRadius:radius] fill];
+    NSGradient *gradient = [[NSGradient alloc] initWithStartingColor:[self.color blendedColorWithFraction:0.25 ofColor:NSColor.whiteColor]
+                                                         endingColor:self.color];
+    [gradient drawInBezierPath:[NSBezierPath bezierPathWithRoundedRect:self.bounds xRadius:kCornerRadius yRadius:kCornerRadius] angle:-90];
 }
 
 @end
 
-#pragma mark - 卡片
+#pragma mark - 工具行
 
 @interface LMToolCardView ()
-@property (nonatomic, strong) LMUsageBarView *usageBar;
-@property (nonatomic, strong) NSTextField *usedLabel;
-@property (nonatomic, strong) NSTextField *freeLabel;
+@property (nonatomic, strong) NSImageView *chevronView;
 @property (nonatomic, assign) BOOL hovered;
 @end
 
 @implementation LMToolCardView
 
-- (instancetype)initWithToolModel:(ToolModel *)toolModel wide:(BOOL)wide {
+- (instancetype)initWithToolModel:(ToolModel *)toolModel symbolName:(NSString *)symbolName color:(NSColor *)color {
     self = [super initWithFrame:NSZeroRect];
     if (self) {
         _toolModel = toolModel;
@@ -58,91 +42,67 @@ static const CGFloat kIconInset = 7;    // 图标素材自带的透明边距，�
         self.title = @"";
         [self setButtonType:NSButtonTypeMomentaryChange];
         self.wantsLayer = YES;
+        self.layer.masksToBounds = NO;
         self.accessibilityLabel = toolModel.toolName;
         self.accessibilityHelp = toolModel.toolDesc;
         [self addTrackingArea:[[NSTrackingArea alloc] initWithRect:NSZeroRect
                                                            options:NSTrackingMouseEnteredAndExited | NSTrackingActiveInKeyWindow | NSTrackingInVisibleRect
                                                              owner:self
                                                           userInfo:nil]];
-        [self setupViewsWide:wide];
+        [self setupViewsWithSymbolName:symbolName color:color];
     }
     return self;
 }
 
-- (NSTextField *)addLabel:(NSString *)text size:(CGFloat)size color:(NSColor *)color {
-    NSTextField *label = [NSTextField wrappingLabelWithString:text];
-    label.selectable = NO;
-    label.font = [NSFont systemFontOfSize:size];
+- (NSTextField *)addLabel:(NSString *)text font:(NSFont *)font color:(NSColor *)color {
+    NSTextField *label = [NSTextField labelWithString:text];
+    label.font = font;
     label.textColor = color;
+    label.lineBreakMode = NSLineBreakByTruncatingTail;
     [self addSubview:label];
     return label;
 }
 
-- (void)setupViewsWide:(BOOL)wide {
-    NSColor *descColor = [NSColor colorWithHex:0x94979B];
-    NSImageView *iconView = [NSImageView imageViewWithImage:[NSImage imageNamed:self.toolModel.toolPicName]];
+- (NSImageView *)symbolViewWithName:(NSString *)name size:(CGFloat)size weight:(NSFontWeight)weight color:(NSColor *)color {
+    NSImage *image = [NSImage imageWithSystemSymbolName:name accessibilityDescription:nil];
+    NSImageView *view = [NSImageView imageViewWithImage:[image imageWithSymbolConfiguration:[NSImageSymbolConfiguration configurationWithPointSize:size weight:weight]]];
+    view.contentTintColor = color;
+    return view;
+}
+
+- (void)setupViewsWithSymbolName:(NSString *)symbolName color:(NSColor *)color {
+    LMToolIconView *iconView = [[LMToolIconView alloc] init];
+    iconView.color = color;
     [self addSubview:iconView];
-    NSTextField *titleLabel = [self addLabel:self.toolModel.toolName size:16 color:[NSColor colorNamed:@"title_color"]];
-    NSTextField *descLabel = [self addLabel:self.toolModel.toolDesc size:13 color:descColor];
+    NSImageView *symbolView = [self symbolViewWithName:symbolName size:21 weight:NSFontWeightMedium color:NSColor.whiteColor];
+    [iconView addSubview:symbolView];
+    NSTextField *titleLabel = [self addLabel:self.toolModel.toolName font:[NSFont systemFontOfSize:15 weight:NSFontWeightSemibold] color:NSColor.labelColor];
+    NSTextField *descLabel = [self addLabel:self.toolModel.toolDesc font:[NSFont systemFontOfSize:12.5] color:NSColor.secondaryLabelColor];
+    self.chevronView = [self symbolViewWithName:@"chevron.right" size:13 weight:NSFontWeightSemibold color:NSColor.tertiaryLabelColor];
+    [self addSubview:self.chevronView];
 
     [iconView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.width.height.equalTo(@52);
-        make.left.top.equalTo(self).offset(kCardPadding - kIconInset);
+        make.width.height.equalTo(@(kIconSize));
+        make.left.equalTo(self).offset(20);
+        make.centerY.equalTo(self);
     }];
-
-    if (!wide) {
-        [descLabel mas_makeConstraints:^(MASConstraintMaker *make) {
-            make.left.equalTo(self).offset(kCardPadding);
-            make.right.equalTo(self).offset(-kCardPadding);
-            make.bottom.equalTo(self).offset(-kCardPadding);
-        }];
-        [titleLabel mas_makeConstraints:^(MASConstraintMaker *make) {
-            make.left.right.equalTo(descLabel);
-            make.bottom.equalTo(descLabel.mas_top).offset(-4);
-        }];
-        return;
-    }
-
+    [symbolView mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.center.equalTo(iconView);
+    }];
     [titleLabel mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.left.equalTo(iconView.mas_right).offset(12);
-        make.top.equalTo(iconView).offset(5);
+        make.left.equalTo(iconView.mas_right).offset(16);
+        make.right.lessThanOrEqualTo(self.chevronView.mas_left).offset(-16);
+        make.bottom.equalTo(self.mas_centerY).offset(-1);
     }];
     [descLabel mas_makeConstraints:^(MASConstraintMaker *make) {
         make.left.equalTo(titleLabel);
-        make.top.equalTo(titleLabel.mas_bottom).offset(4);
+        make.right.lessThanOrEqualTo(self.chevronView.mas_left).offset(-16);
+        make.top.equalTo(self.mas_centerY).offset(3);
     }];
-
-    self.usedLabel = [self addLabel:@"" size:12 color:descColor];
-    self.freeLabel = [self addLabel:@"" size:24 color:[NSColor colorNamed:@"title_color"]];
-    self.usageBar = [[LMUsageBarView alloc] init];
-    [self addSubview:self.usageBar];
-    [self.usedLabel mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.left.equalTo(self).offset(kCardPadding);
-        make.bottom.equalTo(self).offset(-kCardPadding);
+    [self.chevronView mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.right.equalTo(self).offset(-20);
+        make.centerY.equalTo(self);
     }];
-    [self.freeLabel mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.right.equalTo(self).offset(-kCardPadding);
-        make.centerY.equalTo(iconView);
-    }];
-    [self.usageBar mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.left.equalTo(self).offset(kCardPadding);
-        make.right.equalTo(self).offset(-kCardPadding);
-        make.bottom.equalTo(self.usedLabel.mas_top).offset(-10);
-        make.height.equalTo(@8);
-    }];
-}
-
-- (void)setUsedBytes:(long long)usedBytes totalBytes:(long long)totalBytes {
-    if (totalBytes <= 0) {
-        return;
-    }
-    NSString *(^sizeString)(long long) = ^(long long bytes) {
-        return [NSByteCountFormatter stringFromByteCount:bytes countStyle:NSByteCountFormatterCountStyleFile];
-    };
-    self.usageBar.progress = (double)usedBytes / totalBytes;
-    self.usedLabel.stringValue = [NSString stringWithFormat:NSLocalizedString(@"已用 %@ / 共 %@", nil), sizeString(usedBytes), sizeString(totalBytes)];
-    self.freeLabel.stringValue = [NSString stringWithFormat:NSLocalizedString(@"可用 %@", nil), sizeString(totalBytes - usedBytes)];
-    self.accessibilityValueDescription = self.usedLabel.stringValue;
 }
 
 #pragma mark - 外观
@@ -152,11 +112,14 @@ static const CGFloat kIconInset = 7;    // 图标素材自带的透明边距，�
 }
 
 - (void)updateLayer {
-    self.layer.cornerRadius = 10;
-    self.layer.borderWidth = 1;
-    self.layer.backgroundColor = [NSColor colorNamed:@"tool_card_bg_color"].CGColor;
-    self.layer.borderColor = (self.hovered ? CARD_ACCENT_COLOR : [NSColor clearColor]).CGColor;
-    self.layer.opacity = self.highlighted ? 0.6 : 1;
+    CALayer *layer = self.layer;
+    layer.cornerRadius = kCornerRadius;
+    layer.backgroundColor = [NSColor colorNamed:self.highlighted ? @"tool_card_pressed_color" : @"tool_card_bg_color"].CGColor;
+    layer.shadowColor = NSColor.blackColor.CGColor;
+    layer.shadowOffset = CGSizeMake(0, self.hovered ? -3 : -1);
+    layer.shadowRadius = self.hovered ? 8 : 2;
+    layer.shadowOpacity = self.hovered ? 0.12 : 0.06;
+    self.chevronView.contentTintColor = self.hovered ? NSColor.labelColor : NSColor.tertiaryLabelColor;
 }
 
 - (void)setHighlighted:(BOOL)highlighted {
@@ -187,7 +150,7 @@ static const CGFloat kIconInset = 7;    // 图标素材自带的透明边距，�
 }
 
 - (void)drawFocusRingMask {
-    [[NSBezierPath bezierPathWithRoundedRect:self.bounds xRadius:10 yRadius:10] fill];
+    [[NSBezierPath bezierPathWithRoundedRect:self.bounds xRadius:kCornerRadius yRadius:kCornerRadius] fill];
 }
 
 @end

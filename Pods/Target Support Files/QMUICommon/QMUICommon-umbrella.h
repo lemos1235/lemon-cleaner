@@ -39,7 +39,6 @@
 #import "LMBackButton.h"
 #import "LMBorderButton.h"
 #import "LMButton.h"
-#import "LMButtonCell.h"
 #import "LMCheckboxButton.h"
 #import "LMGradientTitleButton.h"
 #import "LMImageButton.h"

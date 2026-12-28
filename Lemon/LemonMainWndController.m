@@ -93,7 +93,7 @@
     NSString *flag = userInfo[@"flag"];
     if ([flag isEqualToString:CLOSE_BIG_CLEAN_VIEW] || [flag isEqualToString:CLOSE_BIG_RESULT_VIEW]) {
         [self setBigCleanViewVisible:NO];
-        [self.toolViewController refreshDiskUsage];
+        [self.mainViewController.scanViewContoller refreshDiskUsage];
         //从详情返回时左侧仍停留在当前进度，需要切换动画；清理完成则直接回到首页
         if ([flag isEqualToString:CLOSE_BIG_CLEAN_VIEW]) {
             [self.mainViewController showAnimate];

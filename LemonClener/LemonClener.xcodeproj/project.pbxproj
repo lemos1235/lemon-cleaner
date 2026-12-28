@@ -138,8 +138,8 @@
 		F893D5CA2134193A00208817 /* LMCleanerDataCenter.m in Sources */ = {isa = PBXBuildFile; fileRef = F893D5C82134193A00208817 /* LMCleanerDataCenter.m */; };
 		F8A1E95A213CD492001B8F1F /* CircleProportionView.m in Sources */ = {isa = PBXBuildFile; fileRef = F8A1E958213CD492001B8F1F /* CircleProportionView.m */; };
 		F8A1E95B213CD492001B8F1F /* CircleProportionView.h in Headers */ = {isa = PBXBuildFile; fileRef = F8A1E959213CD492001B8F1F /* CircleProportionView.h */; };
-		F8A1E95E213CD88D001B8F1F /* CircleCleanImageView.h in Headers */ = {isa = PBXBuildFile; fileRef = F8A1E95C213CD88D001B8F1F /* CircleCleanImageView.h */; };
-		F8A1E95F213CD88D001B8F1F /* CircleCleanImageView.m in Sources */ = {isa = PBXBuildFile; fileRef = F8A1E95D213CD88D001B8F1F /* CircleCleanImageView.m */; };
+		F8A1E95E213CD88D001B8F1F /* LMDiskUsageRingView.h in Headers */ = {isa = PBXBuildFile; fileRef = F8A1E95C213CD88D001B8F1F /* LMDiskUsageRingView.h */; };
+		F8A1E95F213CD88D001B8F1F /* LMDiskUsageRingView.m in Sources */ = {isa = PBXBuildFile; fileRef = F8A1E95D213CD88D001B8F1F /* LMDiskUsageRingView.m */; };
 		F8C9600F2137D4AF00B2827B /* LMCleanResultViewController.h in Headers */ = {isa = PBXBuildFile; fileRef = F8C9600C2137D4AF00B2827B /* LMCleanResultViewController.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		F8C960102137D4AF00B2827B /* LMCleanResultViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = F8C9600D2137D4AF00B2827B /* LMCleanResultViewController.m */; };
 		F8C960112137D4AF00B2827B /* LMCleanResultViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = F8C9600E2137D4AF00B2827B /* LMCleanResultViewController.xib */; };
@@ -299,8 +299,8 @@
 		F893D5C82134193A00208817 /* LMCleanerDataCenter.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = LMCleanerDataCenter.m; sourceTree = "<group>"; };
 		F8A1E958213CD492001B8F1F /* CircleProportionView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = CircleProportionView.m; path = LemonClener/View/CircleProportionView.m; sourceTree = SOURCE_ROOT; };
 		F8A1E959213CD492001B8F1F /* CircleProportionView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = CircleProportionView.h; path = LemonClener/View/CircleProportionView.h; sourceTree = SOURCE_ROOT; };
-		F8A1E95C213CD88D001B8F1F /* CircleCleanImageView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CircleCleanImageView.h; sourceTree = "<group>"; };
-		F8A1E95D213CD88D001B8F1F /* CircleCleanImageView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = CircleCleanImageView.m; sourceTree = "<group>"; };
+		F8A1E95C213CD88D001B8F1F /* LMDiskUsageRingView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = LMDiskUsageRingView.h; sourceTree = "<group>"; };
+		F8A1E95D213CD88D001B8F1F /* LMDiskUsageRingView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = LMDiskUsageRingView.m; sourceTree = "<group>"; };
 		F8C9600C2137D4AF00B2827B /* LMCleanResultViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = LMCleanResultViewController.h; sourceTree = "<group>"; };
 		F8C9600D2137D4AF00B2827B /* LMCleanResultViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = LMCleanResultViewController.m; sourceTree = "<group>"; };
 		F8C9600E2137D4AF00B2827B /* LMCleanResultViewController.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = LMCleanResultViewController.xib; sourceTree = "<group>"; };
@@ -612,8 +612,8 @@
 				F84B8E0821534F4000C99CBA /* LMLineChartView.m */,
 				F8A1E959213CD492001B8F1F /* CircleProportionView.h */,
 				F8A1E958213CD492001B8F1F /* CircleProportionView.m */,
-				F8A1E95C213CD88D001B8F1F /* CircleCleanImageView.h */,
-				F8A1E95D213CD88D001B8F1F /* CircleCleanImageView.m */,
+				F8A1E95C213CD88D001B8F1F /* LMDiskUsageRingView.h */,
+				F8A1E95D213CD88D001B8F1F /* LMDiskUsageRingView.m */,
 				F82862342146981E00311A21 /* LMStopBtn.h */,
 				F82862352146981E00311A21 /* LMStopBtn.m */,
 				F85ABA73216CA2AF0058148E /* CategoryProgressView.h */,
@@ -670,7 +670,7 @@
 				F854B27120F89D3F009102CF /* QMBrokenRegister.h in Headers */,
 				F85ABA75216CA2AF0058148E /* CategoryProgressView.h in Headers */,
 				F854B28820F89D3F009102CF /* QMScanCategory.h in Headers */,
-				F8A1E95E213CD88D001B8F1F /* CircleCleanImageView.h in Headers */,
+				F8A1E95E213CD88D001B8F1F /* LMDiskUsageRingView.h in Headers */,
 				F854B20C20F776ED009102CF /* LemonClener-Prefix.pch in Headers */,
 				F854B26D20F89D3F009102CF /* QMAppUnlessFile.h in Headers */,
 				F854B20920F77677009102CF /* QMRemoveManager.h in Headers */,
@@ -847,7 +847,7 @@
 				F854B20520F77677009102CF /* QMCleanManager.m in Sources */,
 				F85ABA76216CA2AF0058148E /* CategoryProgressView.m in Sources */,
 				F8A1E95A213CD492001B8F1F /* CircleProportionView.m in Sources */,
-				F8A1E95F213CD88D001B8F1F /* CircleCleanImageView.m in Sources */,
+				F8A1E95F213CD88D001B8F1F /* LMDiskUsageRingView.m in Sources */,
 				F854B27720F89D3F009102CF /* QMFilterItem.m in Sources */,
 				F854B27320F89D3F009102CF /* QMAppUnlessFile.m in Sources */,
 				F82862372146981E00311A21 /* LMStopBtn.m in Sources */,

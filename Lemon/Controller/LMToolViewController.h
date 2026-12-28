@@ -11,6 +11,4 @@
 /// 主界面右侧的小工具面板
 @interface LMToolViewController : NSViewController
 
-- (void)refreshDiskUsage;
-
 @end

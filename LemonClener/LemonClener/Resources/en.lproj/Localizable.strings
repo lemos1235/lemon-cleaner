@@ -27,10 +27,10 @@
 "确认勾选" = "Confirm Selection";
 "取消" = "Cancel";
 "获取权限" = "Grant access";
-"欢迎使用 Lemon Cleaner Lite" = "Welcome to Lemon Cleaner Lite";
-"欢迎使用 Lemon Cleaner" = "Welcome to Lemon Cleaner";
 "开始扫描" = "Scan";
 "畅快清理，清爽一下" = "Know your Mac better";
+"磁盘已用" = "of disk used";
+"可用 %@，共 %@" = "%@ available of %@";
 "请继续保持良好的使用习惯哦～" = "Keep Mac fast and clean";
 "详情" = "Details";
 "点击“详情”按钮即可展开大界面，查" = "Click 'Details' to review about what";

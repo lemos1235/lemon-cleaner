@@ -12,7 +12,7 @@
 #import "CleanerCantant.h"
 #import "LMCleanerDataCenter.h"
 #import "CircleProportionView.h"
-#import "CircleCleanImageView.h"
+#import "LMDiskUsageRingView.h"
 #import <QMUICommon/LMButton.h>
 #import <QMCoreFunction/NSString+Extension.h>
 #import "CategoryProgressView.h"
@@ -133,13 +133,11 @@
 @property (assign, nonatomic) NSUInteger nowCleanCategory;//当前正在扫描的Category
 @property (weak) IBOutlet LMButton *startScanBtn;
 
-@property (weak) IBOutlet NSImageView *backImageView;
-
 
 //main view
 
 @property (strong) IBOutlet NSView *mainView;
-@property (weak) IBOutlet CircleCleanImageView *mainCircleImageView;
+@property (weak) IBOutlet LMDiskUsageRingView *usageRingView;
 @property (weak) IBOutlet NSTextField *mainViewTitleLabel;
 @property (weak) IBOutlet NSTextField *mainViewDescLabel;
 
@@ -307,13 +305,11 @@
     [self setProgressViewStyle];
     [self.scanPathLabel setLineBreakMode:NSLineBreakByTruncatingMiddle];
     [self.scanPathLabel setStringValue:@""];
-    [self.mainViewDescLabel setStringValue:LMLocalizedSelfBundleString(@"欢迎使用 Lemon Cleaner", nil)];
     
-    //main imageview add gesture
     [self setTitleColorForTextField:self.mainViewTitleLabel];
     [self.mainViewDescLabel setTextColor:[NSColor colorWithHex:0x94979B]];
-    NSClickGestureRecognizer *clickGes = [[NSClickGestureRecognizer alloc] initWithTarget:self action:@selector(clickMainPic)];
-    [self.mainCircleImageView addGestureRecognizer:clickGes];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(refreshDiskUsage) name:NSApplicationDidBecomeActiveNotification object:nil];
+    [self refreshDiskUsage];
     //scan imageView
     //    [self.scanTipLabel setTextColor:[NSColor colorWithHex:0x515151]];
     [self setTitleColorForTextField:self.scanTipLabel];
@@ -373,9 +369,6 @@
 }
 
 -(void)setLightLabelFont{
-    [_startScanBtn setFont:[NSFontHelper getLightSystemFont:28]];
-    [_resultBtn setFont:[NSFontHelper getLightSystemFont:28]];
-    [_mainViewDescLabel setFont:[NSFontHelper getLightSystemFont:16]];
     [_scanPathLabel setFont:[NSFontHelper getLightSystemFont:14]];
     [_scanDetailBtn setFont:[NSFontHelper getLightSystemFont:12]];
     [_systemRubbishLabel setFont:[NSFontHelper getLightSystemFont:14]];
@@ -396,6 +389,30 @@
 }
 
 #pragma mark -- view update
+
+- (void)refreshDiskUsage {
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
+        // 与 Finder 口径一致：可用空间包含系统可清除的部分
+        NSDictionary *values = [[NSURL fileURLWithPath:NSHomeDirectory()] resourceValuesForKeys:@[NSURLVolumeTotalCapacityKey, NSURLVolumeAvailableCapacityForImportantUsageKey, NSURLVolumeAvailableCapacityKey]
+                                                                                          error:NULL];
+        long long total = [values[NSURLVolumeTotalCapacityKey] longLongValue];
+        long long available = [values[NSURLVolumeAvailableCapacityForImportantUsageKey] longLongValue];
+        if (available == 0) {
+            // 非 APFS 卷不支持上面的口径，固定返回 0
+            available = [values[NSURLVolumeAvailableCapacityKey] longLongValue];
+        }
+        if (total <= 0) {
+            return;
+        }
+        NSString *(^sizeString)(long long) = ^(long long bytes) {
+            return [NSByteCountFormatter stringFromByteCount:bytes countStyle:NSByteCountFormatterCountStyleFile];
+        };
+        dispatch_async(dispatch_get_main_queue(), ^{
+            self.usageRingView.progress = (double)(total - available) / total;
+            self.mainViewDescLabel.stringValue = [NSString stringWithFormat:LMLocalizedSelfBundleString(@"可用 %@，共 %@", nil), sizeString(available), sizeString(total)];
+        });
+    });
+}
 
 -(void)setResultCircleImageViewProgress{
     UInt64 sysFullSize = 0;
@@ -900,7 +917,7 @@
     [self removeResultPageAnimate];
 }
 - (void)removeMainPageAnimate {
-    [self.mainCircleImageView.layer removeAllAnimations];
+    [self.usageRingView.layer removeAllAnimations];
     [self.mainViewTitleLabel.layer removeAllAnimations];
     [self.mainViewDescLabel.layer removeAllAnimations];
     [self.startScanBtn.layer removeAllAnimations];
@@ -939,7 +956,7 @@
             *viewToShow = 4;
         }
         _isAnimating = 4;
-        [self ScaleTransOpacityAnimate:self.mainCircleImageView reverse:isReverse isCenter:NO type:kCAMediaTimingFunctionEaseIn];
+        [self ScaleTransOpacityAnimate:self.usageRingView reverse:isReverse isCenter:NO type:kCAMediaTimingFunctionEaseIn];
         [self TransOpacityAnimate:self.startScanBtn reverse:isReverse offsetY:-27 opacity:0 durationT:0.24 durationO:0.2 delay:0 type:kCAMediaTimingFunctionEaseIn];
         [self TransOpacityAnimate:self.mainViewTitleLabel reverse:isReverse offsetY:-27 opacity:0 durationT:0.24 durationO:0.2 delay:0.04 type:kCAMediaTimingFunctionEaseIn];
         [self TransOpacityAnimate:self.mainViewDescLabel reverse:isReverse offsetY:-27 opacity:0 durationT:0.24 durationO:0.2 delay:0.04 type:kCAMediaTimingFunctionEaseIn];
@@ -1262,11 +1279,6 @@
     [[LMCleanerDataCenter shareInstance] setAuthStatus:[QMFullDiskAccessManager getFullDiskAuthorationStatus]];
     //    [self junpToMainPage:nil];
     [self showAnimateReverse:NO viewToShow:&_isAnimateToShowMainView isInSamll:YES];
-}
-
-//主图形点击gesture
--(void)clickMainPic{
-    [self startScan:nil];
 }
 
 - (NSDate *)bootTime {

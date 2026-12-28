@@ -25,5 +25,7 @@
 @property (nonatomic, weak, readonly) IBOutlet NSView *guideView;
 
 - (void)showAnimate;
+/// 刷新首页的磁盘用量
+- (void)refreshDiskUsage;
 
 @end

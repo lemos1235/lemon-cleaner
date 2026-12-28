@@ -13,18 +13,15 @@
 #import <LemonClener/CleanerCantant.h>
 #import <LemonClener/LemonVCModel.h>
 #import <QMCoreFunction/LanguageHelper.h>
+#import <QMCoreFunction/NSColor+Extension.h>
 #import <QMCoreFunction/NSBundle+LMLanguage.h>
 #import <QMUICommon/QMBaseWindowController.h>
 #import <QMUICommon/FullDiskAccessPermissionViewController.h>
 
-#define SPACE_ANALYSE_CLASS_NAME @"McSpaceAnalyseWndController"
-
-static const CGFloat kPanelMargin = 24;
-static const CGFloat kCardSpacing = 12;
-static const CGFloat kWideCardHeight = 156;
+static const CGFloat kPanelMargin = 28;
+static const CGFloat kCardSpacing = 10;
 
 @interface LMToolViewController () <QMWindowDelegate>
-@property (nonatomic, strong) LMToolCardView *spaceCard;
 @end
 
 @implementation LMToolViewController
@@ -37,9 +34,7 @@ static const CGFloat kWideCardHeight = 156;
     [super viewDidLoad];
     NSNotificationCenter *center = [NSNotificationCenter defaultCenter];
     [center addObserver:self selector:@selector(showExperienceTool:) name:SHOW_EXPERIENCE_TOOL object:nil];
-    [center addObserver:self selector:@selector(refreshDiskUsage) name:NSApplicationDidBecomeActiveNotification object:nil];
     [self setupCards];
-    [self refreshDiskUsage];
 }
 
 #pragma mark - 布局
@@ -66,66 +61,58 @@ static const CGFloat kWideCardHeight = 156;
     return tools;
 }
 
-// 磁盘空间分析在底部占一整行，其余工具在上方两列平分剩余高度
+// 工具的 SF Symbols 图标和底色，以 className 为 key
+- (LMToolCardView *)cardForTool:(ToolModel *)tool {
+    NSDictionary<NSString *, NSArray *> *styles = @{
+        @"McBigFileWndController" : @[@"shippingbox.fill", @0x3B82F6],
+        @"LMDuplicateWindowController" : @[@"doc.on.doc.fill", @0x8B5CF6],
+        @"LMPhotoCleanerWndController" : @[@"photo.fill.on.rectangle.fill", @0xEC5A8D],
+        @"PrivacyWindowController" : @[@"hand.raised.fill", @0x14B8A6],
+        @"McSpaceAnalyseWndController" : @[@"internaldrive.fill", @0xF59E0B],
+    };
+    NSArray *style = styles[tool.className] ?: @[@"wrench.and.screwdriver.fill", @0x6B7280];
+    return [[LMToolCardView alloc] initWithToolModel:tool symbolName:style[0] color:[NSColor colorWithHex:[style[1] unsignedIntValue]]];
+}
+
+// 标题下方每个工具一行，平分剩余高度
 - (void)setupCards {
-    NSMutableArray<LMToolCardView *> *cards = [NSMutableArray array];
+    NSBox *background = [[NSBox alloc] init];
+    background.boxType = NSBoxCustom;
+    background.borderWidth = 0;
+    background.fillColor = [NSColor colorNamed:@"tool_panel_bg_color"];
+    [self.view addSubview:background];
+    [background mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.edges.equalTo(self.view);
+    }];
+
+    NSTextField *titleLabel = [NSTextField labelWithString:NSLocalizedString(@"工具", nil)];
+    titleLabel.font = [NSFont systemFontOfSize:20 weight:NSFontWeightSemibold];
+    [self.view addSubview:titleLabel];
+    [titleLabel mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.left.top.equalTo(self.view).offset(kPanelMargin);
+    }];
+
+    LMToolCardView *previous = nil;
     for (ToolModel *tool in [self loadTools]) {
-        BOOL wide = [tool.className isEqualToString:SPACE_ANALYSE_CLASS_NAME];
-        LMToolCardView *card = [[LMToolCardView alloc] initWithToolModel:tool wide:wide];
+        LMToolCardView *card = [self cardForTool:tool];
         card.target = self;
         card.action = @selector(clickCard:);
         [self.view addSubview:card];
-        if (wide) {
-            self.spaceCard = card;
-        } else {
-            [cards addObject:card];
-        }
-    }
-
-    [self.spaceCard mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.left.equalTo(self.view).offset(kPanelMargin);
-        make.right.bottom.equalTo(self.view).offset(-kPanelMargin);
-        make.height.equalTo(@(kWideCardHeight));
-    }];
-    [cards enumerateObjectsUsingBlock:^(LMToolCardView *card, NSUInteger index, BOOL *stop) {
-        BOOL isLeft = index % 2 == 0;
         [card mas_makeConstraints:^(MASConstraintMaker *make) {
-            if (isLeft) {
-                make.left.equalTo(self.spaceCard);
+            make.left.equalTo(self.view).offset(kPanelMargin);
+            make.right.equalTo(self.view).offset(-kPanelMargin);
+            if (previous) {
+                make.top.equalTo(previous.mas_bottom).offset(kCardSpacing);
+                make.height.equalTo(previous);
             } else {
-                make.right.equalTo(self.spaceCard);
-            }
-            make.width.equalTo(self.spaceCard).multipliedBy(0.5).offset(-kCardSpacing / 2);
-            if (index < 2) {
-                make.top.equalTo(self.view).offset(kPanelMargin);
-            } else {
-                make.top.equalTo(cards[index - 2].mas_bottom).offset(kCardSpacing);
-            }
-            if (index > 0) {
-                make.height.equalTo(cards[0]);
-            }
-            if (index == cards.count - 1) {
-                make.bottom.equalTo(self.spaceCard.mas_top).offset(-kCardSpacing);
+                make.top.equalTo(titleLabel.mas_bottom).offset(16);
             }
         }];
+        previous = card;
+    }
+    [previous mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.bottom.equalTo(self.view).offset(-kPanelMargin);
     }];
-}
-
-- (void)refreshDiskUsage {
-    dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
-        // 与 Finder 口径一致：可用空间包含系统可清除的部分
-        NSDictionary *values = [[NSURL fileURLWithPath:NSHomeDirectory()] resourceValuesForKeys:@[NSURLVolumeTotalCapacityKey, NSURLVolumeAvailableCapacityForImportantUsageKey, NSURLVolumeAvailableCapacityKey]
-                                                                                          error:NULL];
-        long long total = [values[NSURLVolumeTotalCapacityKey] longLongValue];
-        long long available = [values[NSURLVolumeAvailableCapacityForImportantUsageKey] longLongValue];
-        if (available == 0) {
-            // 非 APFS 卷不支持上面的口径，固定返回 0
-            available = [values[NSURLVolumeAvailableCapacityKey] longLongValue];
-        }
-        dispatch_async(dispatch_get_main_queue(), ^{
-            [self.spaceCard setUsedBytes:total - available totalBytes:total];
-        });
-    });
 }
 
 #pragma mark - 打开工具

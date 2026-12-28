@@ -12,7 +12,6 @@
                 <outlet property="appRubbishImageView" destination="L7Q-JM-yJP" id="8fj-fh-9om"/>
                 <outlet property="appRubbishLabel" destination="NcR-uk-tHE" id="jZ9-Oa-6oM"/>
                 <outlet property="appRubishSizeLabel" destination="Csj-2p-CIe" id="pgd-kJ-D9m"/>
-                <outlet property="backImageView" destination="eXb-4D-ao0" id="Gs9-9f-chJ"/>
                 <outlet property="backToMainBtn" destination="8gu-y7-mgK" id="uOV-Xb-e1v"/>
                 <outlet property="circleImageView" destination="h5K-2I-muk" id="Hi3-9a-3j7"/>
                 <outlet property="floatViewBg" destination="eIn-Vu-cyM" id="sqv-dZ-dM6"/>
@@ -25,7 +24,7 @@
                 <outlet property="internetRubbishImageView" destination="QhK-qr-0iv" id="ZwF-pZ-C4Y"/>
                 <outlet property="internetRubbishLabel" destination="EeN-oD-nbP" id="iaA-6x-Ghm"/>
                 <outlet property="internetRubbishSizeLabel" destination="Edn-bJ-NEf" id="i2n-ZK-f8a"/>
-                <outlet property="mainCircleImageView" destination="BY6-zJ-Hwo" id="ed5-wJ-uMc"/>
+                <outlet property="usageRingView" destination="BY6-zJ-Hwo" id="ed5-wJ-uMc"/>
                 <outlet property="mainView" destination="Hz6-mo-xeY" id="fx3-RS-bJ3"/>
                 <outlet property="mainViewDescLabel" destination="XD2-AX-Trl" id="X1m-S4-HAf"/>
                 <outlet property="mainViewTitleLabel" destination="FNS-3G-7oK" id="LaF-eo-tg7"/>
@@ -66,18 +65,18 @@
             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
             <subviews>
                 <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="XD2-AX-Trl">
-                    <rect key="frame" x="43" y="193" width="296" height="20"/>
+                    <rect key="frame" x="20" y="197" width="343" height="18"/>
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                    <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="center" title="欢迎使用 Lemon Cleaner" id="vhR-D1-yt8">
-                        <font key="font" metaFont="system" size="16"/>
+                    <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="center" title="" id="vhR-D1-yt8">
+                        <font key="font" metaFont="system"/>
                         <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
                         <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
                     </textFieldCell>
                 </textField>
                 <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="htJ-JK-QfY" customClass="LMButton">
-                    <rect key="frame" x="76" y="59" width="230" height="80"/>
+                    <rect key="frame" x="91" y="108" width="200" height="44"/>
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                    <buttonCell key="cell" type="square" title="开始扫描" bezelStyle="shadowlessSquare" imagePosition="overlaps" alignment="center" state="on" imageScaling="axesIndependently" inset="2" id="tC7-dh-eQi" customClass="LMButtonCell">
+                    <buttonCell key="cell" type="square" title="开始扫描" bezelStyle="shadowlessSquare" imagePosition="overlaps" alignment="center" state="on" imageScaling="axesIndependently" inset="2" id="tC7-dh-eQi">
                         <behavior key="behavior" lightByContents="YES"/>
                         <font key="font" metaFont="system" size="28"/>
                     </buttonCell>
@@ -85,16 +84,15 @@
                         <action selector="startScan:" target="-2" id="9Ja-iM-1ZS"/>
                     </connections>
                 </button>
-                <imageView horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="BY6-zJ-Hwo" customClass="CircleCleanImageView">
-                    <rect key="frame" x="62" y="301" width="260" height="260"/>
+                <customView fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="BY6-zJ-Hwo" customClass="LMDiskUsageRingView">
+                    <rect key="frame" x="83" y="295" width="216" height="216"/>
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                    <imageCell key="cell" refusesFirstResponder="YES" alignment="left" imageScaling="proportionallyDown" image="clean_main_ani_1" id="Gtg-dc-rdh"/>
-                </imageView>
+                </customView>
                 <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="FNS-3G-7oK">
-                    <rect key="frame" x="32" y="221" width="321" height="39"/>
+                    <rect key="frame" x="20" y="224" width="343" height="32"/>
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                     <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="center" title="畅快清理，清爽一下" id="97O-Qz-0Dx">
-                        <font key="font" metaFont="system" size="32"/>
+                        <font key="font" metaFont="systemSemibold" size="24"/>
                         <color key="textColor" name="title_color"/>
                         <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
                     </textFieldCell>
@@ -166,7 +164,7 @@
                             <rect key="frame" x="13" y="219" width="357" height="39"/>
                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                             <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="center" title="发现了 0B 垃圾" id="d1N-Xv-Mv8">
-                                <font key="font" metaFont="system" size="30"/>
+                                <font key="font" metaFont="systemSemibold" size="24"/>
                                 <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
                                 <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
                             </textFieldCell>
@@ -202,9 +200,9 @@
                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                             <subviews>
                                 <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="AlP-wR-O32" customClass="LMButton">
-                                    <rect key="frame" x="76" y="64" width="230" height="80"/>
+                                    <rect key="frame" x="91" y="82" width="200" height="44"/>
                                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                    <buttonCell key="cell" type="square" title="完成" bezelStyle="shadowlessSquare" imagePosition="overlaps" alignment="center" imageScaling="axesIndependently" inset="2" id="1Yl-Ec-hUi" customClass="LMButtonCell">
+                                    <buttonCell key="cell" type="square" title="完成" bezelStyle="shadowlessSquare" imagePosition="overlaps" alignment="center" imageScaling="axesIndependently" inset="2" id="1Yl-Ec-hUi">
                                         <behavior key="behavior" lightByContents="YES"/>
                                         <font key="font" metaFont="system" size="28"/>
                                     </buttonCell>
@@ -223,13 +221,6 @@
         <customView id="b02-I1-Ank" userLabel="View">
             <rect key="frame" x="0.0" y="0.0" width="383" height="618"/>
             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-            <subviews>
-                <imageView horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="eXb-4D-ao0" customClass="LemonCleanerImageView">
-                    <rect key="frame" x="0.0" y="0.0" width="383" height="618"/>
-                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                    <imageCell key="cell" enabled="NO" refusesFirstResponder="YES" alignment="left" imageScaling="proportionallyDown" image="small_bg_close" id="ZeJ-rC-IEG"/>
-                </imageView>
-            </subviews>
             <point key="canvasLocation" x="233.5" y="214"/>
         </customView>
         <customView id="guj-Bg-NT6">
@@ -455,7 +446,6 @@
         <image name="int_disable" width="22" height="22"/>
         <image name="noResultImage" width="260" height="260"/>
         <image name="ok_img" width="16" height="16"/>
-        <image name="small_bg_close" width="383" height="618"/>
         <image name="stop_scan_img_normal" width="20" height="20"/>
         <image name="sys_disable" width="22" height="22"/>
         <image name="sys_enable" width="22" height="22"/>

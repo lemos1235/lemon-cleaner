@@ -1,17 +1,11 @@
 //
 //  LMButton.h
-//  LemonClener
-//
-//  
-//  Copyright © 2018年 Tencent. All rights reserved.
+//  QMUICommon
 //
 
 #import <Cocoa/Cocoa.h>
-#import "LMImageButton.h"
 
-@interface LMButton : LMImageButton
-
-// 手动同步NSButtonCell属性到自定义Label
-- (void)syncCellProperties;
+/// 主操作按钮：绿色圆角底，白色文字
+@interface LMButton : NSButton
 
 @end
