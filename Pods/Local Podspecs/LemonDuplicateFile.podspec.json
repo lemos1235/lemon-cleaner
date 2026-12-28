@@ -16,7 +16,7 @@
     "tag": "0.1.0"
   },
   "platforms": {
-    "osx": "10.11"
+    "osx": "12.0"
   },
   "source_files": "LemonDuplicateFile/Classes/**/*",
   "public_header_files": "LemonDuplicateFile/Classes/Controller/LMDuplicateWindowController.h",
@@ -33,17 +33,9 @@
     "FMDB": [
       "2.7.5"
     ],
-    "QMUICommon": [
-
-    ],
-    "QMCoreFunction": [
-
-    ],
-    "LemonStat": [
-
-    ],
-    "LemonFileManager": [
-
-    ]
+    "QMUICommon": [],
+    "QMCoreFunction": [],
+    "LemonStat": [],
+    "LemonFileManager": []
   }
 }

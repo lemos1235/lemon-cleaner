@@ -16,7 +16,7 @@
     "tag": "0.1.0"
   },
   "platforms": {
-    "osx": "10.11"
+    "osx": "12.0"
   },
   "source_files": "LemonHardware/Classes/**/*",
   "resources": [
@@ -36,11 +36,7 @@
     "Masonry": [
       "~> 1.1.0"
     ],
-    "QMCoreFunction": [
-
-    ],
-    "QMUICommon": [
-
-    ]
+    "QMCoreFunction": [],
+    "QMUICommon": []
   }
 }

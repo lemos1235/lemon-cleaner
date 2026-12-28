@@ -16,7 +16,7 @@
     "tag": "0.1.0"
   },
   "platforms": {
-    "osx": "10.11"
+    "osx": "12.0"
   },
   "source_files": "LemonBigOldFile/Classes/**/*",
   "resources": [
@@ -26,18 +26,12 @@
     "AFNetworking": [
       "3.2.1"
     ],
-    "QMCoreFunction": [
-
-    ],
+    "QMCoreFunction": [],
     "Masonry": [
       "1.1.0"
     ],
-    "QMUICommon": [
-
-    ],
-    "LemonFileManager": [
-
-    ]
+    "QMUICommon": [],
+    "LemonFileManager": []
   },
   "public_header_files": "LemonBigOldFile/Classes/Controller/McBigFileWndController.h"
 }

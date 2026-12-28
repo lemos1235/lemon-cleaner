@@ -16,7 +16,7 @@
     "tag": "0.1.0"
   },
   "platforms": {
-    "osx": "10.11"
+    "osx": "12.0"
   },
   "source_files": "LemonFileMove/Classes/**/*",
   "resources": [
@@ -24,17 +24,11 @@
   ],
   "public_header_files": "Pod/Classes/LMFileMoveWnController.h",
   "dependencies": {
-    "QMCoreFunction": [
-
-    ],
+    "QMCoreFunction": [],
     "Masonry": [
       "1.1.0"
     ],
-    "QMUICommon": [
-
-    ],
-    "LemonFileManager": [
-
-    ]
+    "QMUICommon": [],
+    "LemonFileManager": []
   }
 }

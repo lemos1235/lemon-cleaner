@@ -1,7 +1,7 @@
 # Uncomment the next line to define a global platform for your project
 #source 'https://github.com/CocoaPods/Specs.git'
 
-platform :osx, '10.11'
+platform :osx, '12.0'
 
 install! 'cocoapods', :disable_input_output_paths => true
 
@@ -74,7 +74,7 @@ post_install do |installer_representation|
     installer_representation.pods_project.targets.each do |target|
         target.build_configurations.each do |config|
             config.build_settings['ONLY_ACTIVE_ARCH'] = 'NO'
-            config.build_settings['MACOSX_DEPLOYMENT_TARGET'] = '10.11'
+            config.build_settings['MACOSX_DEPLOYMENT_TARGET'] = '12.0'
             config.build_settings['CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES'] = 'YES'
         end
     end

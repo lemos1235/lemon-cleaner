@@ -16,7 +16,7 @@
     "tag": "0.1.0"
   },
   "platforms": {
-    "osx": "10.10"
+    "osx": "12.0"
   },
   "source_files": "LemonNetSpeed/Classes/**/*",
   "resources": [
@@ -27,17 +27,11 @@
     "AFNetworking": [
       "3.2.1"
     ],
-    "QMCoreFunction": [
-
-    ],
+    "QMCoreFunction": [],
     "Masonry": [
       "1.1.0"
     ],
-    "QMUICommon": [
-
-    ],
-    "LemonStat": [
-
-    ]
+    "QMUICommon": [],
+    "LemonStat": []
   }
 }
