@@ -73,6 +73,7 @@ end
 post_install do |installer_representation|
     installer_representation.pods_project.targets.each do |target|
         target.build_configurations.each do |config|
+            config.build_settings['ARCHS'] = 'arm64'
             config.build_settings['ONLY_ACTIVE_ARCH'] = 'NO'
             config.build_settings['MACOSX_DEPLOYMENT_TARGET'] = '12.0'
             config.build_settings['CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES'] = 'YES'
