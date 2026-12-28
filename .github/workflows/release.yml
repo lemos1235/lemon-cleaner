@@ -1,0 +1,75 @@
+name: Release
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build (${{ matrix.configuration }})
+    runs-on: xcode-27
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        configuration: [Debug, Release]
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      # Pods 已随仓库提交，无需 pod install，只检查两份 lock 是否一致
+      - name: Check Pods are in sync
+        run: diff Podfile.lock Pods/Manifest.lock
+
+      # CI 上没有 Developer ID 证书，使用 ad-hoc 签名，仅验证能否构建
+      - name: Build
+        shell: bash
+        env:
+          CONFIGURATION: ${{ matrix.configuration }}
+        run: |
+          if ! xcodebuild build \
+            -workspace Lemon.xcworkspace \
+            -scheme Lemon \
+            -configuration "$CONFIGURATION" \
+            -destination 'generic/platform=macOS' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY=- \
+            DEVELOPMENT_TEAM= \
+            > "$RUNNER_TEMP/xcodebuild.log" 2>&1
+          then
+            grep -E "error: |Undefined symbols|BUILD FAILED" "$RUNNER_TEMP/xcodebuild.log" | sort -u || true
+            tail -n 50 "$RUNNER_TEMP/xcodebuild.log"
+            exit 1
+          fi
+          tail -n 1 "$RUNNER_TEMP/xcodebuild.log"
+
+      - name: Verify app bundle
+        shell: bash
+        env:
+          CONFIGURATION: ${{ matrix.configuration }}
+        run: |
+          app="$RUNNER_TEMP/DerivedData/Build/Products/$CONFIGURATION/Tencent Lemon.app"
+          codesign --verify --deep --strict "$app"
+          test "$(lipo -archs "$app/Contents/MacOS/Tencent Lemon")" = arm64
+
+      - name: Upload build log
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: xcodebuild-log-${{ matrix.configuration }}
+          path: ${{ runner.temp }}/xcodebuild.log
+          if-no-files-found: ignore
