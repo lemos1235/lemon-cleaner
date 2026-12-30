@@ -196,7 +196,7 @@
                             </subviews>
                         </customView>
                         <customView fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="CrP-VB-vgB">
-                            <rect key="frame" x="0.0" y="0.0" width="383" height="618"/>
+                            <rect key="frame" x="0.0" y="0.0" width="383" height="150"/>
                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                             <subviews>
                                 <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="AlP-wR-O32" customClass="LMButton">
@@ -307,7 +307,7 @@
                             </connections>
                         </button>
                         <customView fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="p7K-nc-Fyn" userLabel="Process Animate Scan Bottom View">
-                            <rect key="frame" x="0.0" y="0.0" width="383" height="618"/>
+                            <rect key="frame" x="0.0" y="0.0" width="383" height="160"/>
                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                             <subviews>
                                 <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="KlZ-gh-BFV">
