@@ -7,6 +7,7 @@
 
 #import "CmcFileAction.h"
 #import "CutBinary.h"
+#import "ExecuteCmdHelper.h"
 #import "McPipeStruct.h"
 #import <sys/stat.h>
 #import <errno.h>
@@ -174,6 +175,24 @@ BOOL isPathAllowedForFileOp(NSString *path) {
     return NO;
 }
 
+// 统一日志目录。客户端传来的是标准化后的 /var/db/diagnostics（不带 /private）
+static BOOL _isUnifiedLogStore(NSString *path) {
+    NSString *standardized = [path stringByStandardizingPath];
+    return [standardized isEqualToString:@"/var/db/diagnostics"] ||
+           [standardized isEqualToString:@"/private/var/db/diagnostics"];
+}
+
+// 统一日志由 logd 持续写入，直接删目录会删掉它正在使用的文件，所以不进白名单，改用系统命令清空
+// 客户端的删除请求串行排队且只等 5 秒，这里必须异步，否则排在后面的删除会因超时被丢弃
+static void _eraseUnifiedLogs(void) {
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
+        int status = executeLaunchPath(@"/usr/bin/log", @[@"erase", @"--all"]);
+        if (status != 0) {
+            NSLog(@"[ERR] erase unified logs fail, status=%d", status);
+        }
+    });
+}
+
 // delete files on disk
 // char[]数组的结构是这样的 "str1"\0"str2"\0 "str3"\0.... 相对于这是一个 string 数组,数组间以\0 分隔, 所以这个函数可以删除多个字符串.
 int filesRemove(char *data_start, int fileCount) {
@@ -187,6 +206,11 @@ int filesRemove(char *data_start, int fileCount) {
     for (int i = 0; i < fileCount; i++) {
         if (strlen(path) > 0) {
             NSString *pathStr = [NSString stringWithUTF8String:path];
+            if (_isUnifiedLogStore(pathStr)) {
+                _eraseUnifiedLogs();
+                path += (strlen(path) + 1);
+                continue;
+            }
             // 安全校验：路径白名单 + 黑名单
             if (!isPathAllowedForFileOp(pathStr)) {
                 NSLog(@"[security] filesRemove: reject path: %@", pathStr);
