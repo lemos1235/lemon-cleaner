@@ -8,20 +8,16 @@ Requires a Mac with Apple silicon running macOS 12 or later.
 
 ## Build and run
 
-Install Xcode, then run any of these commands from the project root. The repository includes the CocoaPods dependencies. No developer certificate is required.
+Install Xcode, then run one of these commands from the project root:
 
 ```sh
-make run      # Build and launch the Debug app
+make run      # Build and launch the Debug app (no admin password needed)
 make build    # Build the Release app in build/
 make install  # Build and launch the Release app
 make dmg      # Create build/Lemon-<version>.dmg
 ```
 
-The version comes from the latest `v*` tag. Pushing a tag such as `v5.3.11` makes CircleCI build the dmg and publish a GitHub release.
-
-Use `make run` for development. It skips the privileged helper and requires no admin password.
-
-On first launch and after a rebuild, the Release app asks for an admin password to install itself in `/Applications` and register `LemonDaemon`. This helper removes files that require root privileges.
+On first launch and after a rebuild, the Release app asks for an admin password to install itself in `/Applications` and register `LemonDaemon`, the helper that removes files requiring root privileges.
 
 ## License
 
