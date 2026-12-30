@@ -1,17 +1,24 @@
 version: 2.1
 
-# 只能手动触发：在 CircleCI 项目页点 Trigger Pipeline，添加布尔参数 build = true。
-# 平时 push 也会创建 pipeline，但没有 workflow 会运行，不消耗额度。
+# 两个 workflow：
+# - build：手动触发。在 CircleCI 项目页点 Trigger Pipeline，添加布尔参数 build = true。
+# - release：推送 v 开头的 tag（如 v5.3.11）时自动打包并创建 GitHub Release，
+#   需要在项目环境变量里配置 GH_TOKEN（对本仓库有 Contents 读写权限）。
+# 平时推送分支也会创建 pipeline，但没有 workflow 会运行，不消耗额度。
 parameters:
   build:
     type: boolean
     default: false
 
-jobs:
-  build:
+executors:
+  xcode:
     macos:
       xcode: 27.3.0
     resource_class: m4pro.medium
+
+jobs:
+  build:
+    executor: xcode
     steps:
       - checkout
 
@@ -31,8 +38,53 @@ jobs:
       - store_artifacts:
           path: artifacts
 
+  release:
+    executor: xcode
+    steps:
+      - checkout
+
+      # 在耗时的构建之前检查 token
+      - run:
+          name: Check token
+          command: |
+            if [ -z "$GH_TOKEN" ]; then
+              echo "GH_TOKEN is not set" >&2
+              exit 1
+            fi
+
+      # 版本号以 tag 为准
+      - run:
+          name: Build dmg
+          command: make dmg VERSION="${CIRCLE_TAG#v}"
+
+      - store_artifacts:
+          path: build/xcodebuild-Release.log
+
+      - run:
+          name: Create GitHub release
+          command: |
+            command -v gh >/dev/null || brew install gh
+            cat > /tmp/notes.md \<<'NOTES'
+            Apple Silicon only. Not notarized, so run this before the first launch:
+
+            ```
+            xattr -dr com.apple.quarantine "/Applications/Tencent Lemon.app"
+            ```
+            NOTES
+            gh release create "$CIRCLE_TAG" build/Lemon-*.dmg \
+              --repo "$CIRCLE_PROJECT_USERNAME/$CIRCLE_PROJECT_REPONAME" \
+              --verify-tag --title "$CIRCLE_TAG" --notes-file /tmp/notes.md
+
 workflows:
   build:
     when: << pipeline.parameters.build >>
     jobs:
       - build
+  release:
+    jobs:
+      - release:
+          filters:
+            branches:
+              ignore: /.*/
+            tags:
+              only: /^v\d+\.\d+\.\d+$/

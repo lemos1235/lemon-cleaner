@@ -17,6 +17,8 @@ make install  # Build and launch the Release app
 make dmg      # Create build/Lemon-<version>.dmg
 ```
 
+The version comes from the latest `v*` tag. Pushing a tag such as `v5.3.11` makes CircleCI build the dmg and publish a GitHub release.
+
 Use `make run` for development. It skips the privileged helper and requires no admin password.
 
 On first launch and after a rebuild, the Release app asks for an admin password to install itself in `/Applications` and register `LemonDaemon`. This helper removes files that require root privileges.

@@ -4,6 +4,10 @@
 CONFIG    ?= Release
 BUILD_DIR ?= build
 
+# 版本号来自最近的 v* tag，build number 随提交数递增（1006 用于接上旧版本号）
+VERSION      ?= $(or $(shell git describe --tags --match 'v*' --abbrev=0 2>/dev/null | sed 's/^v//'),0.0.0)
+BUILD_NUMBER ?= $(shell echo $$((1006 + $$(git rev-list --count HEAD))))
+
 WORKSPACE := Lemon.xcworkspace
 SCHEME    := Lemon
 APP        = $(BUILD_DIR)/Build/Products/$(CONFIG)/Tencent Lemon.app
@@ -17,13 +21,15 @@ help: ## Show all commands
 
 build: check-pods ## Build the app (Release by default)
 	@mkdir -p "$(BUILD_DIR)"
-	@echo "Building $(CONFIG), full log: $(LOG)"
+	@echo "Building $(CONFIG) $(VERSION) ($(BUILD_NUMBER)), full log: $(LOG)"
 	@xcodebuild build \
 		-workspace $(WORKSPACE) \
 		-scheme $(SCHEME) \
 		-configuration $(CONFIG) \
 		-destination 'generic/platform=macOS' \
 		-derivedDataPath "$(BUILD_DIR)" \
+		MARKETING_VERSION="$(VERSION)" \
+		CURRENT_PROJECT_VERSION="$(BUILD_NUMBER)" \
 		> "$(LOG)" 2>&1 \
 	|| { grep -E 'error: |Undefined symbols' "$(LOG)" | sort -u; tail -n 20 "$(LOG)"; exit 1; }
 	@echo "Built: $(APP) ($$(du -sh "$(APP)" | cut -f1 | tr -d ' '))"
